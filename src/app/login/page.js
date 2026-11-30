@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import glassImage from "@/assets/auth-glass.jpg";
-import { checkEmail, login, setAccessToken } from "@/lib/auth-api";
-import { forwardNextParam, postLoginPath } from "@/lib/redirect";
+import { checkEmail, login, loadCurrentUser, setAccessToken } from "@/lib/auth-api";
+import { changePasswordPath, forwardNextParam, nextOrHome, postLoginPath, requestedNext } from "@/lib/redirect";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -123,7 +123,19 @@ export default function LoginPage() {
     try {
       const result = await login(email.trim(), password);
       setAccessToken(result.access_token);
-      router.push(postLoginPath());
+      // Accounts created by an admin start with a temporary password and must change it first.
+      if (result.user?.must_change_password) {
+        router.push(changePasswordPath(requestedNext()));
+        return;
+      }
+      // Artists land in their studio; everyone else on home (or wherever ?next= says).
+      let me = null;
+      try {
+        me = await loadCurrentUser({ force: true });
+      } catch {
+        // fall back to the default destination
+      }
+      router.push(me ? nextOrHome(me) : postLoginPath());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {

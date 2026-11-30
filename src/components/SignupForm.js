@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams  } from "next/navigation";
 import { useId, useState } from "react";
 import { register, setAccessToken } from "@/lib/auth-api";
+import { PASSWORD_PATTERN } from "@/lib/password";
 import { postLoginPath } from "@/lib/redirect";
 
-const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 function EyeIcon() {
   return (
