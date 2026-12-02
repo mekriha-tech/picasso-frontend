@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import PasswordField from "@/components/PasswordField";
 import { changePassword, loadCurrentUser, setAccessToken, setCurrentUser } from "@/lib/auth-api";
 import { ApiError } from "@/lib/errors";
-import { PASSWORD_PATTERN, PASSWORD_RULES_TEXT } from "@/lib/password";
+import { PASSWORD_RULES_TEXT, passwordProblem } from "@/lib/password";
 
 // Where the API puts field errors -> which input shows them.
 const FIELD_KEYS = {
@@ -41,7 +41,7 @@ export default function ChangePasswordForm({ onSuccess, submitLabel = "Change pa
     event.preventDefault();
     const found = {};
     if (!current) found.current = "Enter your current password.";
-    if (!PASSWORD_PATTERN.test(next)) found.next = PASSWORD_RULES_TEXT;
+    if (passwordProblem(next)) found.next = passwordProblem(next);
     else if (next === current) found.next = "Choose a password different from your current one.";
     else if (confirm !== next) found.confirm = confirm ? "The two passwords do not match." : "Confirm your new password.";
     if (Object.keys(found).length) return fail(found);
