@@ -130,7 +130,7 @@ describe("ChangePasswordForm", () => {
     expect(screen.getByLabelText("Current password")).toHaveAccessibleDescription(/Enter your current password/);
 
     await user.type(screen.getByLabelText("Current password"), "Temp-Pass1");
-    await user.type(screen.getByLabelText("New password"), "weak");
+    await user.type(screen.getByLabelText("New password"), "short12");
     await user.click(screen.getByRole("button", { name: "Change password" }));
     expect(screen.getByLabelText("New password")).toHaveAttribute("aria-invalid", "true");
 
@@ -146,6 +146,27 @@ describe("ChangePasswordForm", () => {
     expect(screen.getByLabelText("Confirm new password")).toHaveAccessibleDescription(/do not match/);
 
     expect(api.fn).not.toHaveBeenCalled();
+  });
+
+  it("accepts any 8 to 128 characters and rejects 129", async () => {
+    loggedIn();
+    const api = mockApi({
+      [CHANGE]: { body: { access_token: "t", user: { id: "u-1" } } },
+      [ME]: { body: ARTIST_ME },
+    });
+    const user = userEvent.setup();
+    render(<ChangePasswordForm />);
+    await fill(user, { next: "a".repeat(129) });
+    await user.click(screen.getByRole("button", { name: "Change password" }));
+    expect(screen.getByLabelText("New password")).toHaveAccessibleDescription(/at most 128/);
+    expect(api.calls(CHANGE)).toHaveLength(0);
+
+    for (const label of ["New password", "Confirm new password"]) {
+      await user.clear(screen.getByLabelText(label));
+      await user.type(screen.getByLabelText(label), "lowercase");
+    }
+    await user.click(screen.getByRole("button", { name: "Change password" }));
+    await waitFor(() => expect(api.calls(CHANGE)).toHaveLength(1));
   });
 
   it("toggles password visibility with an accessible button", async () => {
