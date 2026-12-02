@@ -192,6 +192,13 @@ export function login(email, password) {
   });
 }
 
+// Exchanges a Google ID token for a session; same response as login (picasso-backend#43).
+export function loginWithGoogle(idToken) {
+  return request("/api/v1/auth/google", {
+    body: { id_token: idToken },
+  });
+}
+
 export function register(email, password, fullName) {
   return request("/api/v1/auth/register", {
     body: { email, password, full_name: fullName },

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams  } from "next/navigation";
 import { useId, useState } from "react";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { register, setAccessToken } from "@/lib/auth-api";
 import { PASSWORD_RULES_TEXT, passwordProblem } from "@/lib/password";
 import { postLoginPath } from "@/lib/redirect";
@@ -175,6 +176,8 @@ export function SignupForm() {
                 {loading ? "Signing up…" : "Sign up"}
               </button>
             </form>
+
+            <GoogleSignInButton className="mt-4" text="signup_with" />
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
               Already have an account?{" "}
