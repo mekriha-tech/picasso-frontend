@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams  } from "next/navigation";
 import { useId, useState } from "react";
 import { register, setAccessToken } from "@/lib/auth-api";
+import { PASSWORD_RULES_TEXT, passwordProblem } from "@/lib/password";
 import { postLoginPath } from "@/lib/redirect";
 
-const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 function EyeIcon() {
   return (
@@ -66,8 +66,8 @@ export function SignupForm() {
       setError("Please enter your name and email.");
       return;
     }
-    if (!PASSWORD_PATTERN.test(password)) {
-      setError("Password does not meet the requirements below.");
+    if (passwordProblem(password)) {
+      setError(passwordProblem(password));
       return;
     }
     setError(null);
@@ -158,8 +158,7 @@ export function SignupForm() {
               </div>
 
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Password must be at least 8 characters and include a lowercase
-                letter, uppercase letter, and digit.
+                {PASSWORD_RULES_TEXT}
               </p>
 
               {error && (

@@ -1,6 +1,8 @@
 // Browser calls go to our own origin (/api/* is proxied to the backend by next.config.js) so the
 // refresh cookie is first-party. Server-side fetches have no origin, so they hit the backend directly.
 // BACKEND_URL is resolved once in next.config.js (staging unless it is the production deploy).
+import { ApiError, PASSWORD_CHANGE_REQUIRED } from "./errors";
+
 export const API_BASE_URL = typeof window === "undefined" ? process.env.BACKEND_URL : "";
 
 // The access token lives in memory only, so an XSS bug cannot read it from storage. After a
@@ -12,6 +14,51 @@ const LEGACY_TOKEN_KEY = "picasso_access_token";
 
 let accessToken = null;
 let restoring = null;
+let currentUser = null;
+let loadingUser = null;
+
+// ---- Current user (GET /auth/me), cached so guards and pages share one lookup ----------------
+
+export function getCachedUser() {
+  return currentUser;
+}
+
+export function setCurrentUser(user) {
+  currentUser = user;
+}
+
+// Resolves to the logged-in user, or null when logged out. Pass { force: true } to re-read it
+// (for example after a password change cleared must_change_password).
+export async function loadCurrentUser({ force = false } = {}) {
+  if (!force && currentUser) return currentUser;
+  if (!(await initSession())) return null;
+  loadingUser ??= getMe()
+    .then((me) => {
+      currentUser = me;
+      return me;
+    })
+    .finally(() => {
+      loadingUser = null;
+    });
+  return loadingUser;
+}
+
+// ---- Global "password change required" handler --------------------------------------------------
+// The backend answers 403 {"detail":"password_change_required"} on every endpoint but a few
+// while a temporary password is still in place. Whoever owns navigation (SessionGuard)
+// subscribes here and sends the user to /change-password.
+
+const passwordChangeListeners = new Set();
+
+export function onPasswordChangeRequired(listener) {
+  passwordChangeListeners.add(listener);
+  return () => passwordChangeListeners.delete(listener);
+}
+
+function notifyPasswordChangeRequired() {
+  if (currentUser) currentUser = { ...currentUser, must_change_password: true };
+  for (const listener of passwordChangeListeners) listener();
+}
 
 function storage() {
   if (typeof window === "undefined") return null;
@@ -33,6 +80,7 @@ export function setAccessToken(token) {
 
 export function clearAccessToken() {
   accessToken = null;
+  currentUser = null;
   storage()?.removeItem(SESSION_HINT_KEY);
 }
 
@@ -65,9 +113,10 @@ export async function request(
   path,
   options = {},
 ) {
-  const headers = {
-    "Content-Type": "application/json",
-  };
+  const headers = {};
+  const isForm = typeof FormData !== "undefined" && options.body instanceof FormData;
+  // multipart bodies need the browser to set the Content-Type (with the boundary) itself.
+  if (!isForm) headers["Content-Type"] = "application/json";
   if (options.auth) {
     const token = await initSession();
     if (token) headers["Authorization"] = `Bearer ${token}`;
@@ -81,12 +130,13 @@ export async function request(
       credentials: "include",
       ...(options.body === undefined
         ? {}
-        : { body: JSON.stringify(options.body) }),
+        : { body: isForm ? options.body : JSON.stringify(options.body) }),
     });
   } catch {
     throw new Error("Network error. Please check your connection.");
   }
 
+  // 204 and other empty bodies parse to null.
   let data = null;
   try {
     data = await res.json();
@@ -94,17 +144,17 @@ export async function request(
     data = null;
   }
 
-  if (!res.ok) {
-    const detail =
-      data && typeof data === "object" && "detail" in data
-        ? String((data).detail)
-        : "Something went wrong. Please try again.";
-    const error = new Error(detail);
-    error.status = res.status;
-    throw error;
-  }
+  if (!res.ok) throw toApiError(res.status, data);
 
   return data;
+}
+
+// Builds the thrown error from a failed response and fires the global password-change handler.
+export function toApiError(status, data) {
+  const detail = data && typeof data === "object" && "detail" in data ? data.detail : null;
+  const error = new ApiError(status, detail);
+  if (status === 403 && detail === PASSWORD_CHANGE_REQUIRED) notifyPasswordChangeRequired();
+  return error;
 }
 
 // The access token lives 15 minutes. Refresh once (via the httpOnly refresh cookie) when an
@@ -150,6 +200,14 @@ export function register(email, password, fullName) {
 
 export function getMe() {
   return authedRequest("/api/v1/auth/me", { method: "GET" });
+}
+
+// Success returns { access_token, user } like login. Errors: 400 wrong current password (or a
+// Google-only account), 422 password policy.
+export function changePassword(currentPassword, newPassword) {
+  return authedRequest("/api/v1/auth/password/change", {
+    body: { current_password: currentPassword, new_password: newPassword },
+  });
 }
 
 export function logout() {
