@@ -16,7 +16,7 @@ export default async function LandingPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader
-        right={
+        guest={
           <>
             <Link href="/login">Log in</Link>
             <Link href="/signup" className={btn}>
