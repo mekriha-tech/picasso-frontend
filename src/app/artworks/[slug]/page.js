@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ArtImage from "@/components/ArtImage";
+import ArtworkViewer from "@/components/ArtworkViewer";
 import GatedAction from "@/components/GatedAction";
 import SiteHeader from "@/components/home/SiteHeader";
 import { getAccessToken } from "@/lib/auth-api";
@@ -40,6 +41,7 @@ export default function ArtworkPage() {
   const [artwork, setArtwork] = useState(null);
   const [state, setState] = useState("loading"); // loading | ok | login | notfound | error
   const [active, setActive] = useState(0);
+  const [zooming, setZooming] = useState(false);
   const [note, setNote] = useState("");
   const [loggedIn, setLoggedIn] = useState(false);
 
@@ -94,7 +96,9 @@ export default function ArtworkPage() {
     const images = a.images?.length
       ? [...a.images].sort((x, y) => x.sort_order - y.sort_order)
       : [{ url: a.primary_image_url, alt_text: a.title }];
-    const current = images[Math.min(active, images.length - 1)];
+    const shownIndex = Math.min(active, images.length - 1);
+    const current = images[shownIndex];
+    const photos = images.filter((img) => img.url).map((img) => ({ url: img.url, alt: img.alt_text || a.title }));
     const price = formatINR(a.price ?? a.sold_price);
     const meta = [a.medium, a.year, a.category].filter(Boolean);
     const size =
@@ -104,13 +108,36 @@ export default function ArtworkPage() {
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 md:grid-cols-[3fr_2fr]">
         <div>
           <div className="flex justify-center bg-muted">
-            <ArtImage
-              src={current.url}
-              alt={current.alt_text || a.title}
-              className="h-auto max-h-[75vh] w-auto max-w-full object-contain"
-              fallbackClassName="h-80 w-full"
-            />
+            {current.url ? (
+              <button
+                type="button"
+                onClick={() => setZooming(true)}
+                aria-label={`View ${a.title} full screen and zoom`}
+                className="group relative flex w-full cursor-zoom-in justify-center"
+              >
+                <ArtImage
+                  src={current.url}
+                  alt={current.alt_text || a.title}
+                  className="h-auto max-h-[75vh] w-auto max-w-full object-contain"
+                  fallbackClassName="h-80 w-full"
+                />
+                <span aria-hidden="true" className="absolute bottom-3 right-3 rounded-full bg-neutral-950/70 px-3 py-1.5 text-xs text-white">
+                  Zoom ⤢
+                </span>
+              </button>
+            ) : (
+              <ArtImage src={null} alt={a.title} fallbackClassName="h-80 w-full" />
+            )}
           </div>
+          {zooming && photos.length > 0 && (
+            <ArtworkViewer
+              images={photos}
+              index={Math.max(0, photos.findIndex((p) => p.url === current.url))}
+              title={a.title}
+              onIndexChange={(i) => setActive(images.findIndex((img) => img.url === photos[i].url))}
+              onClose={() => setZooming(false)}
+            />
+          )}
           {images.length > 1 && (
             <ul className="mt-3 flex gap-3">
               {images.map((img, i) => (
