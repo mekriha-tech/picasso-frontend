@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import ArtImage from "@/components/ArtImage";
 import Avatar from "@/components/Avatar";
 import ArtworkCard from "@/components/ArtworkCard";
+import ArtworkSlider from "@/components/ArtworkSlider";
 import GatedAction from "@/components/GatedAction";
 import SiteHeader from "@/components/home/SiteHeader";
 import { getAccessToken } from "@/lib/auth-api";
@@ -83,13 +84,22 @@ export default function ArtistPage() {
     const website = safeUrl(a.website_url);
     const instagram = instagramUrl(a.instagram);
     const facts = [a.primary_medium, a.years_practising ? `${a.years_practising} years practising` : null].filter(Boolean);
+    // Only what the API returned: logged-out visitors get the teaser selection.
+    const paintings = (a.works ?? []).filter((w) => w.primary_image_url);
     body = (
       <>
         <section className="mx-auto grid max-w-6xl gap-10 px-6 py-10 md:grid-cols-[2fr_3fr]">
-          <div className="aspect-[4/5] overflow-hidden bg-muted">
-            <ArtImage src={a.cover_image_url} alt={a.display_name} className="h-full w-full object-cover" />
-          </div>
-          <div>
+          {paintings.length > 0 ? (
+            // min-w-0 and self-start: a long title must not widen the column or stretch the box.
+            <div className="min-w-0 self-start">
+              <ArtworkSlider key={a.slug} works={paintings} label={`Paintings by ${a.display_name}`} />
+            </div>
+          ) : (
+            <div className="aspect-[4/5] self-start overflow-hidden bg-muted">
+              <ArtImage src={a.cover_image_url} alt={a.display_name} className="h-full w-full object-cover" />
+            </div>
+          )}
+          <div className="min-w-0">
             <div className="flex items-center gap-4">
               <Avatar src={a.avatar_url} name={a.display_name} size={72} decorative />
               <h1 className="text-4xl font-semibold tracking-tight">{a.display_name}</h1>

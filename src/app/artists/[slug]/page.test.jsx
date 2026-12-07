@@ -38,3 +38,30 @@ describe("artist detail page photo", () => {
     expect(document.querySelector('[data-testid="avatar-placeholder"]')).toHaveTextContent("EF");
   });
 });
+
+describe("artist detail page paintings", () => {
+  const work = { id: "w-1", slug: "dawn", title: "Dawn", badge: "display", primary_image_url: "https://cdn.example/d.webp" };
+
+  it("shows the artist's paintings in the side slider", async () => {
+    mockApi({
+      "GET /api/v1/artists/elena-frost": {
+        body: { ...ARTIST, cover_image_url: "https://cdn.example/cover.webp", works: [work, { ...work, id: "w-2", primary_image_url: null }] },
+      },
+    });
+    const { container } = render(<ArtistPage />);
+    const slider = await screen.findByRole("region", { name: "Paintings by Elena Frost" });
+    expect(slider.querySelector("img")).toHaveAttribute("src", work.primary_image_url);
+    expect(screen.queryByRole("button", { name: "Next painting" })).not.toBeInTheDocument();
+    expect(container.querySelector('img[src="https://cdn.example/cover.webp"]')).not.toBeInTheDocument();
+  });
+
+  it("falls back to the cover image when there is no painting to show", async () => {
+    mockApi({
+      "GET /api/v1/artists/elena-frost": { body: { ...ARTIST, cover_image_url: "https://cdn.example/cover.webp", works: [] } },
+    });
+    const { container } = render(<ArtistPage />);
+    await screen.findByRole("heading", { name: "Elena Frost" });
+    expect(screen.queryByRole("region", { name: /Paintings by/ })).not.toBeInTheDocument();
+    expect(container.querySelector('img[src="https://cdn.example/cover.webp"]')).toBeInTheDocument();
+  });
+});
