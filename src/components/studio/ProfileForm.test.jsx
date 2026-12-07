@@ -23,7 +23,7 @@ describe("ProfileForm", () => {
   it("shows the current values in labelled fields", () => {
     render(<ProfileForm profile={PROFILE} />);
     expect(screen.getByLabelText(/Display name/)).toHaveValue("Elena Frost");
-    expect(screen.getByLabelText("Primary medium")).toHaveValue("Oil painting");
+    expect(screen.getByLabelText(/Primary medium/)).toHaveValue("Oil painting");
     expect(screen.getByLabelText("Years practising")).toHaveValue("12");
     expect(screen.getByLabelText("Artist statement")).toHaveValue("I paint cold light.");
     expect(screen.getByLabelText("Website")).toHaveValue("https://elena.example");
@@ -35,8 +35,8 @@ describe("ProfileForm", () => {
     const onSaved = vi.fn();
     const user = userEvent.setup();
     render(<ProfileForm profile={PROFILE} onSaved={onSaved} />);
-    await user.clear(screen.getByLabelText("Primary medium"));
-    await user.type(screen.getByLabelText("Primary medium"), "Gouache");
+    await user.clear(screen.getByLabelText(/Primary medium/));
+    await user.type(screen.getByLabelText(/Primary medium/), "Gouache");
     await user.clear(screen.getByLabelText("Instagram"));
     await user.click(screen.getByRole("button", { name: "Save profile" }));
 
@@ -61,7 +61,7 @@ describe("ProfileForm", () => {
     await user.clear(screen.getByLabelText("Years practising"));
     await user.type(screen.getByLabelText("Years practising"), "ten");
     await user.click(screen.getByRole("button", { name: "Save profile" }));
-    expect(screen.getByLabelText(/Display name/)).toHaveAccessibleDescription(/Enter your name/);
+    expect(screen.getByLabelText(/Display name/)).toHaveAccessibleDescription(/Tell us your display name/);
     expect(screen.getByLabelText("Years practising")).toHaveAccessibleDescription(/whole number/);
     expect(api.fn).not.toHaveBeenCalled();
   });
