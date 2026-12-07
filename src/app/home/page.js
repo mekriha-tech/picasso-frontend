@@ -24,8 +24,8 @@ export default function HomePage() {
   const [error, setError] = useState("");
   const [heroNote, setHeroNote] = useState("");
 
-  // Normal users (viewers/buyers) and artists share this page; artists get extra menu items.
-  const isArtist = user?.artist_status === "approved";
+  // Normal users (viewers/buyers) and artists share this page; artists get an extra hero action.
+  const isArtist = Boolean(user?.artist_profile_id);
 
   useEffect(() => {
     let active = true;
@@ -106,7 +106,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-muted text-foreground">
-      <HomeHeader user={user} isArtist={isArtist} onSearch={search} onSignOut={signOut} />
+      <HomeHeader user={user} onSearch={search} onSignOut={signOut} />
       {error && (
         <p role="alert" className="mx-auto max-w-7xl px-6 pt-6 text-destructive">
           {error}
