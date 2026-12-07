@@ -29,7 +29,11 @@ export default function GoogleSignInButton({ text = "continue_with", className =
         const result = await loginWithGoogle(response.credential);
         router.push(await finishLogin(result));
       } catch (err) {
-        if (live) setError(errorMessage(err));
+        // 401 covers a bad token and a deactivated account (whose text mentions a password):
+        // one generic line, as API_REFERENCE asks. Anything else (503, network) is shown as is.
+        // 422 is a token the server could not even read: same line.
+        const generic = err?.status === 401 || err?.status === 422;
+        if (live) setError(generic ? "We couldn’t sign you in with Google. Please try again." : errorMessage(err));
       } finally {
         if (live) setSigningIn(false);
       }

@@ -87,10 +87,19 @@ describe("GoogleSignInButton", () => {
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/change-password"));
   });
 
-  it("shows the API error and stays logged out", async () => {
-    mockApi({ [GOOGLE]: { status: 503, body: { detail: "Google sign-in is not configured." } } });
+  it.each(["Google sign-in failed", "Invalid email or password"])("shows generic copy for a 401 (%s)", async (detail) => {
+    mockApi({ [GOOGLE]: { status: 401, body: { detail } } });
     await signInWithGoogle();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Google sign-in is not configured.");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/sign you in with Google/);
+    expect(alert).not.toHaveTextContent(/password/);
+    expect(getAccessToken()).toBeNull();
+  });
+
+  it("shows the API error and stays logged out", async () => {
+    mockApi({ [GOOGLE]: { status: 503, body: { detail: "Google sign-in is not configured" } } });
+    await signInWithGoogle();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Google sign-in is not configured");
     expect(nav.push).not.toHaveBeenCalled();
     expect(getAccessToken()).toBeNull();
   });
