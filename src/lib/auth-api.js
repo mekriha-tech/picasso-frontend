@@ -12,6 +12,8 @@ export const API_BASE_URL = typeof window === "undefined" ? process.env.BACKEND_
 const SESSION_HINT_KEY = "picasso_has_session";
 const LEGACY_TOKEN_KEY = "picasso_access_token";
 
+export const SESSION_HINT_KEYS = [SESSION_HINT_KEY, LEGACY_TOKEN_KEY];
+
 let accessToken = null;
 let restoring = null;
 let currentUser = null;
@@ -67,6 +69,12 @@ function storage() {
   } catch {
     return null;
   }
+}
+
+// Whether it is worth asking the server who this is. True does not mean the session is still valid.
+export function hasSessionHint() {
+  const store = storage();
+  return Boolean(store) && SESSION_HINT_KEYS.some((key) => store.getItem(key) !== null);
 }
 
 export function getAccessToken() {

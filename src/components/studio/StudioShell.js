@@ -60,7 +60,7 @@ export default function StudioShell({ children }) {
       // clear locally either way
     }
     clearAccessToken();
-    router.push("/login");
+    router.push("/");
   }
 
   if (state.status === "loading") {

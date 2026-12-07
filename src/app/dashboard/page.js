@@ -49,7 +49,7 @@ export default function DashboardPage() {
       // ignore network failure; clear locally either way
     }
     clearAccessToken();
-    router.push("/login");
+    router.push("/");
   };
 
   return (
