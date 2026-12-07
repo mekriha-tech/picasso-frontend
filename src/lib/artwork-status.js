@@ -4,6 +4,7 @@ export const STATUS_LABELS = {
   unlisted: "Unlisted",
   reserved: "Reserved",
   sold: "Sold",
+  removed: "Removed",
 };
 
 export const LISTING_LABELS = { sale: "For sale", display: "On display", auction: "Auction" };
@@ -11,8 +12,12 @@ export const LISTING_LABELS = { sale: "For sale", display: "On display", auction
 // Types an artist may choose. `auction` is not offered until Phase 4.
 export const LISTING_CHOICES = ["sale", "display"];
 
-// Reserved and sold artworks cannot change title, price or listing type (the API answers 409).
-export const isLocked = (status) => status === "reserved" || status === "sold";
+// Reserved and sold artworks cannot change title, price or listing type, or be deleted (the API
+// answers 409). `sold: true` counts whatever the status says.
+export const isLocked = (artwork) => Boolean(artwork?.sold) || artwork?.status === "reserved" || artwork?.status === "sold";
+
+// Removed by a moderator: readable, but every change to it or its photos answers 409.
+export const isRemoved = (artwork) => artwork?.status === "removed";
 
 export const canPublish = (status) => status === "draft" || status === "unlisted";
 export const canUnlist = (status) => status === "published";

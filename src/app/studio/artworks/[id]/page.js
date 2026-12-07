@@ -7,6 +7,7 @@ import ArtworkForm from "@/components/studio/ArtworkForm";
 import DeleteArtwork from "@/components/studio/DeleteArtwork";
 import ImageManager from "@/components/studio/ImageManager";
 import PublishPanel from "@/components/studio/PublishPanel";
+import { isRemoved } from "@/lib/artwork-status";
 import { errorMessage } from "@/lib/errors";
 import { getMyArtwork, listMyImages } from "@/lib/studio-api";
 
@@ -69,6 +70,18 @@ function EditArtwork({ id }) {
   }
 
   const merge = (next) => setArtwork((prev) => ({ ...prev, ...next }));
+
+  if (isRemoved(artwork)) {
+    return (
+      <div className="rounded-2xl bg-card p-8 text-center">
+        <h1 className="break-words text-2xl font-medium tracking-tight">{artwork.title}</h1>
+        <p className="mt-2 text-muted-foreground">This artwork has been removed and can&apos;t be changed.</p>
+        <Link href="/studio/artworks" className="mt-5 inline-block underline">
+          Back to my artworks
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

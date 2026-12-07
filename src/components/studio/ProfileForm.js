@@ -32,7 +32,9 @@ export default function ProfileForm({ profile, onSaved }) {
   async function onSubmit(event) {
     event.preventDefault();
     const found = {};
-    if (!values.display_name.trim()) found.display_name = "Enter your name as it should appear.";
+    // Same copy as the API for its two required fields.
+    if (!values.display_name.trim()) found.display_name = "Tell us your display name.";
+    if (!values.primary_medium.trim()) found.primary_medium = "Tell us your primary medium.";
     const years = String(values.years_practising).trim();
     if (years !== "" && !/^\d{1,3}$/.test(years)) found.years_practising = "Enter a whole number of years.";
     if (Object.keys(found).length) {
@@ -72,7 +74,7 @@ export default function ProfileForm({ profile, onSaved }) {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
       <Field label="Display name" required value={values.display_name} onChange={set("display_name")} error={errors.display_name} autoComplete="name" />
-      <Field label="Primary medium" value={values.primary_medium} onChange={set("primary_medium")} error={errors.primary_medium} hint="For example: oil on canvas." />
+      <Field label="Primary medium" required value={values.primary_medium} onChange={set("primary_medium")} error={errors.primary_medium} hint="For example: oil on canvas." />
       <Field
         label="Years practising"
         type="text"
@@ -83,7 +85,7 @@ export default function ProfileForm({ profile, onSaved }) {
       />
       <Field label="Location" value={values.location} onChange={set("location")} error={errors.location} autoComplete="address-level2" />
       <Field as="textarea" label="Artist statement" value={values.statement} onChange={set("statement")} error={errors.statement} />
-      <Field label="Website" type="url" value={values.website_url} onChange={set("website_url")} error={errors.website_url ?? errors.website} hint="Must start with https://" autoComplete="url" />
+      <Field label="Website" type="url" value={values.website_url} onChange={set("website_url")} error={errors.website_url} hint="Must start with https://" autoComplete="url" />
       <Field label="Instagram" value={values.instagram} onChange={set("instagram")} error={errors.instagram} hint="Your handle or profile link." />
 
       {formError && (

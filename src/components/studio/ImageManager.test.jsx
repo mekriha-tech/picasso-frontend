@@ -33,7 +33,7 @@ describe("ImageManager uploads", () => {
     const xhr = mockUploads(() => {
       const image = img(`i${++n}`, n - 1, n === 1);
       server.push(image);
-      return { status: 201, body: image, progress: [0.5] };
+      return { status: 201, body: { uploaded: [image], failed: [] }, progress: [0.5] };
     });
     mockApi({ [`GET ${BASE}`]: () => ({ body: server }) });
     const user = userEvent.setup();
@@ -47,6 +47,20 @@ describe("ImageManager uploads", () => {
     ]);
     expect(screen.queryByRole("list", { name: "Uploads" })).not.toBeInTheDocument();
     expect(screen.getByText("Main photo")).toBeInTheDocument();
+    expect(xhr.requests[0].form.has("files")).toBe(true);
+    expect(xhr.requests[0].form.has("file")).toBe(false);
+  });
+
+  it("shows the reason when a 201 answer lists the file as failed", async () => {
+    mockUploads(() => ({
+      status: 201,
+      body: { uploaded: [], failed: [{ index: 0, filename: "x.jpg", status: 502, detail: "Could not store the image." }] },
+    }));
+    mockApi({ [`GET ${BASE}`]: { body: [] } });
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.upload(picker(), imageFile("x.jpg"));
+    expect(await screen.findByText("Could not store the image.")).toBeInTheDocument();
   });
 
   it("keeps going when one file fails, showing that file's API copy, and can retry it", async () => {
@@ -58,7 +72,7 @@ describe("ImageManager uploads", () => {
       }
       const image = img(req.file.name, server.length, server.length === 0);
       server.push(image);
-      return { status: 201, body: image };
+      return { status: 201, body: { uploaded: [image], failed: [] } };
     });
     mockApi({ [`GET ${BASE}`]: () => ({ body: server }) });
     const user = userEvent.setup();
@@ -81,7 +95,7 @@ describe("ImageManager uploads", () => {
     const xhr = mockUploads((req) => {
       const image = img(req.file.name, 0, true);
       server.push(image);
-      return { status: 201, body: image };
+      return { status: 201, body: { uploaded: [image], failed: [] } };
     });
     mockApi({ [`GET ${BASE}`]: () => ({ body: server }) });
     const user = userEvent.setup({ applyAccept: false });

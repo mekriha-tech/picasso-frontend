@@ -1,14 +1,11 @@
 import { authedRequest } from "./auth-api";
+import { ApiError } from "./errors";
 import { uploadFile } from "./upload";
 
 // Every call the artist studio makes to the backend lives here, so a contract change is a
-// one-file fix. Contract: picasso-backend#41 (profile) and #42 (artworks); once merged the
-// source of truth is docs/openapi.json in picasso-backend.
+// one-file fix. Source of truth: docs/openapi.json and API_REFERENCE.md in picasso-backend.
 
-// --- My artist profile (picasso-backend#41) -------------------------------------------------
-// TODO(picasso-backend#41): confirm field names against docs/openapi.json. The public artist API
-// calls the website `website_url`; the issue text says "website". Both are read, `website_url`
-// is written.
+// --- My artist profile ----------------------------------------------------------------------
 export const PROFILE_FIELDS = [
   "display_name",
   "primary_medium",
@@ -19,31 +16,20 @@ export const PROFILE_FIELDS = [
   "location",
 ];
 
-export function normalizeProfile(raw) {
-  if (!raw) return raw;
-  return { ...raw, website_url: raw.website_url ?? raw.website ?? null };
-}
+export const getMyProfile = () => authedRequest("/api/v1/me/artist-profile", { method: "GET" });
 
-export async function getMyProfile() {
-  return normalizeProfile(await authedRequest("/api/v1/me/artist-profile", { method: "GET" }));
-}
-
-export async function updateMyProfile(values) {
+export function updateMyProfile(values) {
   const body = {};
   for (const key of PROFILE_FIELDS) if (key in values) body[key] = values[key];
-  return normalizeProfile(await authedRequest("/api/v1/me/artist-profile", { method: "PATCH", body }));
+  return authedRequest("/api/v1/me/artist-profile", { method: "PATCH", body });
 }
 
-// Resolves to the updated profile (with the new avatar_url).
-export async function uploadMyPhoto(file, { onProgress, signal } = {}) {
-  const res = await uploadFile("/api/v1/me/artist-profile/photo", { method: "PUT", file, onProgress, signal });
-  // If the API answers with something other than the profile (or without avatar_url), re-read it.
-  return res?.avatar_url ? normalizeProfile(res) : getMyProfile();
-}
+// The API answers { avatar_url }.
+export const uploadMyPhoto = (file, { onProgress, signal } = {}) =>
+  uploadFile("/api/v1/me/artist-profile/photo", { method: "PUT", file, onProgress, signal });
 
-// --- My artworks (picasso-backend#42) -------------------------------------------------------
+// --- My artworks ----------------------------------------------------------------------------
 // Money and centimetres are strings ("16000.00"); never convert them to floats.
-// TODO(picasso-backend#49): GET /studio/artworks/{id} is not in the #42 scope; requested there.
 
 export const ARTWORK_FIELDS = [
   "title",
@@ -58,19 +44,20 @@ export const ARTWORK_FIELDS = [
   "price",
 ];
 
-const unwrapList = (res) => (Array.isArray(res) ? res : (res?.items ?? []));
+const artworkPath = (id) => `/api/v1/studio/artworks/${encodeURIComponent(id)}`;
 
-export async function getStudioOverview() {
-  // TODO(picasso-backend#42): shape not final; the page reads it defensively.
-  return authedRequest("/api/v1/studio/overview", { method: "GET" });
+export const getStudioOverview = () => authedRequest("/api/v1/studio/overview", { method: "GET" });
+
+// Paginated: resolves to { items, next_cursor }.
+export function listMyArtworks({ listingType, cursor } = {}) {
+  const search = new URLSearchParams();
+  if (listingType) search.set("listing_type", listingType);
+  if (cursor) search.set("cursor", cursor);
+  const query = search.toString();
+  return authedRequest(`/api/v1/studio/artworks${query ? `?${query}` : ""}`, { method: "GET" });
 }
 
-export async function listMyArtworks({ listingType } = {}) {
-  const q = listingType ? `?listing_type=${encodeURIComponent(listingType)}` : "";
-  return unwrapList(await authedRequest(`/api/v1/studio/artworks${q}`, { method: "GET" }));
-}
-
-export const getMyArtwork = (id) => authedRequest(`/api/v1/studio/artworks/${encodeURIComponent(id)}`, { method: "GET" });
+export const getMyArtwork = (id) => authedRequest(artworkPath(id), { method: "GET" });
 
 function pick(values) {
   const body = {};
@@ -81,27 +68,27 @@ function pick(values) {
 export const createMyArtwork = (values) =>
   authedRequest("/api/v1/studio/artworks", { method: "POST", body: pick(values) });
 
-export const updateMyArtwork = (id, values) =>
-  authedRequest(`/api/v1/studio/artworks/${encodeURIComponent(id)}`, { method: "PATCH", body: pick(values) });
+export const updateMyArtwork = (id, values) => authedRequest(artworkPath(id), { method: "PATCH", body: pick(values) });
 
-export const publishMyArtwork = (id) =>
-  authedRequest(`/api/v1/studio/artworks/${encodeURIComponent(id)}/publish`, { method: "POST" });
+export const publishMyArtwork = (id) => authedRequest(`${artworkPath(id)}/publish`, { method: "POST" });
 
-export const unlistMyArtwork = (id) =>
-  authedRequest(`/api/v1/studio/artworks/${encodeURIComponent(id)}/unlist`, { method: "POST" });
+export const unlistMyArtwork = (id) => authedRequest(`${artworkPath(id)}/unlist`, { method: "POST" });
 
-export const deleteMyArtwork = (id) =>
-  authedRequest(`/api/v1/studio/artworks/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const deleteMyArtwork = (id) => authedRequest(artworkPath(id), { method: "DELETE" });
 
-const imagesPath = (id) => `/api/v1/studio/artworks/${encodeURIComponent(id)}/images`;
+const imagesPath = (id) => `${artworkPath(id)}/images`;
 
-export async function listMyImages(id) {
-  return unwrapList(await authedRequest(imagesPath(id), { method: "GET" }));
+export const listMyImages = (id) => authedRequest(imagesPath(id), { method: "GET" });
+
+// The endpoint takes repeated `files` parts and answers { uploaded, failed }. One file is sent
+// per request so each has its own progress, and one failing never blocks the rest.
+export async function uploadMyImage(id, file, { onProgress, signal } = {}) {
+  const res = await uploadFile(imagesPath(id), { method: "POST", file, field: "files", onProgress, signal });
+  const image = res?.uploaded?.[0];
+  if (image) return image;
+  const failure = res?.failed?.[0];
+  throw new ApiError(failure?.status ?? 500, failure?.detail ?? null);
 }
-
-// One file per request, so a failing file never blocks the rest of a batch.
-export const uploadMyImage = (id, file, { onProgress, signal } = {}) =>
-  uploadFile(imagesPath(id), { method: "POST", file, onProgress, signal });
 
 export const reorderMyImages = (id, imageIds) =>
   authedRequest(`${imagesPath(id)}/order`, { method: "PUT", body: { image_ids: imageIds } });

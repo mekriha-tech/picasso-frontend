@@ -40,8 +40,11 @@ export function validate(values) {
   for (const key of ["width_cm", "height_cm"]) {
     if (values[key].trim() && !DECIMAL.test(values[key].trim())) errors[key] = "Enter a number in centimetres, for example 60 or 60.5.";
   }
-  if (values.listing_type === "sale" && values.price.trim() && !DECIMAL.test(values.price.trim())) {
-    errors.price = "Enter the price in rupees as a plain number, for example 16000 or 16000.50.";
+  if (values.listing_type === "sale") {
+    const price = values.price.trim();
+    if (!price) errors.price = "A price is required for items listed for sale.";
+    else if (!DECIMAL.test(price)) errors.price = "Enter the price in rupees as a plain number, for example 16000 or 16000.50.";
+    else if (/^[0.]+$/.test(price)) errors.price = "Price must be greater than 0.";
   }
   return errors;
 }
@@ -68,7 +71,7 @@ export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) 
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const locked = artwork ? isLocked(artwork.status) : false;
+  const locked = isLocked(artwork);
   const formRef = useRef(null);
 
   // Move focus to the first field with an error, for keyboard and screen-reader users.
@@ -88,6 +91,11 @@ export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) 
   async function onSubmit(event) {
     event.preventDefault();
     const found = validate(values);
+    // Locked fields cannot be changed, so they must not block saving the others.
+    if (locked) {
+      delete found.title;
+      delete found.price;
+    }
     if (Object.keys(found).length) {
       setErrors(found);
       setFormError(null);
@@ -124,7 +132,7 @@ export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) 
 
   const lockNote = locked ? (
     <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
-      This artwork is {STATUS_LABELS[artwork.status].toLowerCase()}, so its title, price and listing type can no longer be
+      This artwork is {artwork.sold ? "sold" : STATUS_LABELS[artwork.status].toLowerCase()}, so its title, price and listing type can no longer be
       changed. You can still edit the other details.
     </p>
   ) : null;

@@ -13,7 +13,7 @@ export default function DeleteArtwork({ artwork, onDeleted }) {
   const [confirming, setConfirming] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState(null);
-  const locked = isLocked(artwork.status);
+  const locked = isLocked(artwork);
 
   async function remove() {
     setWorking(true);
@@ -35,7 +35,7 @@ export default function DeleteArtwork({ artwork, onDeleted }) {
       </h2>
       {locked ? (
         <p id="delete-why" className="text-sm text-muted-foreground">
-          This artwork is {STATUS_LABELS[artwork.status].toLowerCase()}. A buyer is involved, so it can&apos;t be deleted and its
+          This artwork is {artwork.sold ? "sold" : STATUS_LABELS[artwork.status].toLowerCase()}. A buyer is involved, so it can&apos;t be deleted and its
           price can&apos;t be changed.
         </p>
       ) : (

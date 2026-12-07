@@ -84,7 +84,7 @@ export function mockUploads(handler) {
       this.onabort?.();
     }
     send(form) {
-      const req = { method: this.method, url: this.url, headers: this.headers, form, file: form.get("file") };
+      const req = { method: this.method, url: this.url, headers: this.headers, form, file: form.get("file") ?? form.get("files") };
       requests.push(req);
       Promise.resolve(handler(req)).then((res) => {
         if (res.networkError) return this.onerror?.();

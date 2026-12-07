@@ -64,6 +64,24 @@ describe("ArtworkForm", () => {
     expect(api.fn).not.toHaveBeenCalled();
   });
 
+  it("requires a price above zero for works for sale, with the API's copy", async () => {
+    const api = mockApi({});
+    const user = userEvent.setup();
+    render(<ArtworkForm />);
+    await user.type(screen.getByLabelText(/^Title/), "Dawn");
+    await user.click(screen.getByRole("button", { name: "Create draft" }));
+    expect(screen.getByLabelText("Price (₹)")).toHaveAccessibleDescription(/A price is required for items listed for sale/);
+    await user.type(screen.getByLabelText("Price (₹)"), "0.00");
+    await user.click(screen.getByRole("button", { name: "Create draft" }));
+    expect(screen.getByLabelText("Price (₹)")).toHaveAccessibleDescription(/greater than 0/);
+    expect(api.fn).not.toHaveBeenCalled();
+  });
+
+  it("locks a work marked sold even if its status says otherwise", () => {
+    render(<ArtworkForm artwork={{ ...ARTWORK, status: "unlisted", sold: true }} />);
+    expect(screen.getByLabelText(/^Title/)).toBeDisabled();
+  });
+
   it("edits only what changed and clears a field with null", async () => {
     loggedIn();
     const api = mockApi({ [PATCH]: (req) => ({ body: { ...ARTWORK, ...req.body } }) });

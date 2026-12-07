@@ -24,19 +24,33 @@ function NewLink({ children }) {
 export default function MyArtworksPage() {
   const [filter, setFilter] = useState("");
   // `key` records which filter the data belongs to, so a filter change shows "Loading".
-  const [result, setResult] = useState({ key: null, items: [], error: null });
+  const [result, setResult] = useState({ key: null, items: [], cursor: null, error: null });
+  const [more, setMore] = useState({ loading: false, error: null });
 
   useEffect(() => {
     let live = true;
     listMyArtworks({ listingType: filter })
-      .then((items) => live && setResult({ key: filter, items, error: null }))
-      .catch((err) => live && setResult({ key: filter, items: [], error: errorMessage(err) }));
+      .then((page) => live && setResult({ key: filter, items: page.items, cursor: page.next_cursor, error: null }))
+      .catch((err) => live && setResult({ key: filter, items: [], cursor: null, error: errorMessage(err) }));
     return () => {
       live = false;
     };
   }, [filter]);
 
   const loading = result.key !== filter;
+
+  async function loadMore() {
+    const key = result.key;
+    setMore({ loading: true, error: null });
+    try {
+      const page = await listMyArtworks({ listingType: key, cursor: result.cursor });
+      // Ignore the answer if the filter changed meanwhile.
+      setResult((r) => (r.key === key ? { ...r, items: [...r.items, ...page.items], cursor: page.next_cursor } : r));
+      setMore({ loading: false, error: null });
+    } catch (err) {
+      setMore({ loading: false, error: errorMessage(err) });
+    }
+  }
 
   return (
     <div className="space-y-5 rounded-2xl bg-card p-5 sm:p-8">
@@ -97,6 +111,24 @@ export default function MyArtworksPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {!loading && result.cursor && (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={more.loading}
+            className="min-h-11 rounded-full border border-border-strong px-6 text-sm font-semibold disabled:opacity-50"
+          >
+            {more.loading ? "Loading…" : "Load more"}
+          </button>
+          {more.error && (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {more.error}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

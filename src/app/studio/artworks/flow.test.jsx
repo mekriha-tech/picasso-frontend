@@ -28,9 +28,12 @@ describe("My artworks list", () => {
   it("shows status badges and filters by listing type", async () => {
     const api = mockApi({
       [`GET ${BASE}`]: (req) => ({
-        body: req.url.includes("listing_type=display")
-          ? []
-          : [CARD, { ...CARD, id: "w-2", title: "Dusk", status: "sold" }],
+        body: {
+          items: req.url.includes("listing_type=display")
+            ? []
+            : [CARD, { ...CARD, id: "w-2", title: "Dusk", status: "sold" }],
+          next_cursor: null,
+        },
       }),
     });
     const user = userEvent.setup();
@@ -47,12 +50,39 @@ describe("My artworks list", () => {
   });
 
   it("has an empty state linking to create", async () => {
-    mockApi({ [`GET ${BASE}`]: { body: [] } });
+    mockApi({ [`GET ${BASE}`]: { body: { items: [], next_cursor: null } } });
     render(<MyArtworksPage />);
     expect(await screen.findByRole("link", { name: "Add your first artwork" })).toHaveAttribute(
       "href",
       "/studio/artworks/new",
     );
+  });
+
+  it("pages through with the cursor", async () => {
+    const api = mockApi({
+      [`GET ${BASE}`]: (req) => ({
+        body: req.url.includes("cursor=abc")
+          ? { items: [{ ...CARD, id: "w-2", title: "Dusk" }], next_cursor: null }
+          : { items: [CARD], next_cursor: "abc" },
+      }),
+    });
+    const user = userEvent.setup();
+    render(<MyArtworksPage />);
+    await user.click(await screen.findByRole("button", { name: "Load more" }));
+    expect(await screen.findByRole("link", { name: /Dusk/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Dawn/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+    expect(api.all().at(-1).url).toContain("cursor=abc");
+  });
+
+  it("shows a removed artwork as read-only", async () => {
+    mockApi({
+      [`GET ${BASE}/w-1`]: { body: { ...CARD, status: "removed" } },
+      [`GET ${BASE}/w-1/images`]: { body: [] },
+    });
+    render(<EditArtworkPage />);
+    expect(await screen.findByText(/has been removed and can.t be changed/)).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("redirects a temporary-password user through the global 403 handler", async () => {
@@ -90,7 +120,7 @@ describe("full cycle: create draft, add a photo, edit, publish, unlist", () => {
     const images = [];
     mockApi({
       [`POST ${BASE}`]: (req) => {
-        artwork = { id: "w-1", slug: "dawn", status: "draft", medium: null, year: null, price: null, ...req.body };
+        artwork = { id: "w-1", slug: "dawn", status: "draft", sold: false, medium: null, year: null, price: null, ...req.body };
         return { status: 201, body: artwork };
       },
       [`GET ${BASE}/w-1`]: () => ({ body: artwork }),
@@ -102,12 +132,13 @@ describe("full cycle: create draft, add a photo, edit, publish, unlist", () => {
     mockUploads(() => {
       const image = { id: "i-1", url: "https://cdn.example/i.webp", preview_url: null, sort_order: 0, is_primary: true };
       images.push(image);
-      return { status: 201, body: image };
+      return { status: 201, body: { uploaded: [image], failed: [] } };
     });
     const user = userEvent.setup();
 
     const created = render(<NewArtworkPage />);
     await user.type(screen.getByLabelText(/^Title/), "Dawn");
+    await user.type(screen.getByLabelText("Price (₹)"), "16000");
     await user.click(screen.getByRole("button", { name: "Create draft" }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/studio/artworks/w-1"));
     created.unmount();

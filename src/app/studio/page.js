@@ -7,16 +7,9 @@ import { useStudioUser } from "@/components/studio/StudioShell";
 import { LISTING_LABELS, STATUS_LABELS } from "@/lib/artwork-status";
 import { getStudioOverview } from "@/lib/studio-api";
 
-// TODO(picasso-backend#42): the overview shape is not final (reconcile with docs/openapi.json).
-// Read the likely names and show nothing rather than guess when they are absent.
-export function readOverview(raw) {
-  const counts = (...candidates) => candidates.find((c) => c && typeof c === "object" && !Array.isArray(c)) ?? {};
-  return {
-    byStatus: counts(raw?.by_status, raw?.status_counts, raw?.counts?.by_status),
-    byListing: counts(raw?.by_listing_type, raw?.listing_type_counts, raw?.counts?.by_listing_type),
-    recent: (raw?.recent ?? raw?.recent_artworks ?? []).slice(0, 5),
-  };
-}
+// Moderator-removed works and auctions (not built yet) are only worth a tile when non-zero.
+const visible = (counts, optional) =>
+  Object.fromEntries(Object.entries(counts).filter(([key, n]) => n > 0 || !optional.includes(key)));
 
 function Counts({ title, data, labels }) {
   const entries = Object.entries(data);
@@ -45,7 +38,7 @@ export default function StudioOverviewPage() {
     let live = true;
     // Optional extra: if it fails, the welcome and links still work.
     getStudioOverview()
-      .then((raw) => live && setOverview(readOverview(raw)))
+      .then((data) => live && setOverview(data))
       .catch(() => {});
     return () => {
       live = false;
@@ -75,8 +68,8 @@ export default function StudioOverviewPage() {
       </ul>
       {overview && (
         <>
-          <Counts title="By status" data={overview.byStatus} labels={STATUS_LABELS} />
-          <Counts title="By listing type" data={overview.byListing} labels={LISTING_LABELS} />
+          <Counts title="By status" data={visible(overview.by_status, ["removed"])} labels={STATUS_LABELS} />
+          <Counts title="By listing type" data={visible(overview.by_listing_type, ["auction"])} labels={LISTING_LABELS} />
           {overview.recent.length > 0 && (
             <section aria-label="Recent artworks">
               <h2 className="mb-2 text-sm font-medium text-muted-foreground">Recent artworks</h2>
