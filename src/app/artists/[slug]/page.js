@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import ArtImage from "@/components/ArtImage";
+import Avatar from "@/components/Avatar";
 import ArtworkCard from "@/components/ArtworkCard";
 import GatedAction from "@/components/GatedAction";
 import SiteHeader from "@/components/home/SiteHeader";
@@ -89,7 +90,10 @@ export default function ArtistPage() {
             <ArtImage src={a.cover_image_url} alt={a.display_name} className="h-full w-full object-cover" />
           </div>
           <div>
-            <h1 className="text-4xl font-semibold tracking-tight">{a.display_name}</h1>
+            <div className="flex items-center gap-4">
+              <Avatar src={a.avatar_url} name={a.display_name} size={72} decorative />
+              <h1 className="text-4xl font-semibold tracking-tight">{a.display_name}</h1>
+            </div>
             {facts.length > 0 && <p className="mt-2 text-muted-foreground">{facts.join(" · ")}</p>}
             {a.statement && (
               <p className="mt-6 whitespace-pre-line text-sm leading-relaxed">{a.statement}</p>
