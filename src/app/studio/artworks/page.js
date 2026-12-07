@@ -7,6 +7,7 @@ import { ListingBadge, StatusBadge } from "@/components/studio/StatusBadge";
 import { LISTING_CHOICES, LISTING_LABELS } from "@/lib/artwork-status";
 import { errorMessage } from "@/lib/errors";
 import { listMyArtworks } from "@/lib/studio-api";
+import { cardImage } from "@/lib/images";
 
 const FILTERS = [{ value: "", label: "All" }, ...LISTING_CHOICES.map((v) => ({ value: v, label: LISTING_LABELS[v] }))];
 
@@ -100,7 +101,7 @@ export default function MyArtworksPage() {
             <li key={a.id}>
               <Link href={`/studio/artworks/${a.id}`} className="block rounded-lg border border-border p-2 hover:border-border-strong">
                 <div className="aspect-square overflow-hidden rounded-md bg-muted">
-                  <ArtImage src={a.primary_image_url} alt="" className="h-full w-full object-cover" fallbackClassName="h-full" />
+                  <ArtImage src={cardImage(a)} alt="" className="h-full w-full object-cover" fallbackClassName="h-full" />
                 </div>
                 <p className="mt-2 truncate font-medium">{a.title}</p>
                 <p className="mt-1 flex flex-wrap gap-1.5">

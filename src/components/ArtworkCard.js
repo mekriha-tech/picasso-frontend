@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ArtImage from "./ArtImage";
 import { formatINR } from "@/lib/format";
+import { cardImage } from "@/lib/images";
 
 const BADGES = { auction: "Auction", sale: "For sale", display: "On display", sold: "Sold" };
 
@@ -10,7 +11,7 @@ export default function ArtworkCard({ artwork, href }) {
     <Link href={href ?? `/artworks/${artwork.slug}`} className="group block">
       <div className="aspect-[4/5] overflow-hidden bg-muted">
         <ArtImage
-          src={artwork.primary_image_url}
+          src={cardImage(artwork)}
           alt={artwork.title}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />

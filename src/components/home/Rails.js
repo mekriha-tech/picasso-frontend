@@ -6,6 +6,7 @@ import ArtImage from "@/components/ArtImage";
 import Avatar from "@/components/Avatar";
 import GatedAction from "@/components/GatedAction";
 import { formatINR } from "@/lib/format";
+import { cardImage } from "@/lib/images";
 
 const TAGS = { sale: "Sale", auction: "Bidding", display: "Showcase", sold: "Sold" };
 
@@ -58,7 +59,7 @@ export function RailCard({ artwork }) {
   return (
     <article className="w-56 shrink-0 snap-start md:w-60">
       <Link href={`/artworks/${artwork.slug}`} className="relative block aspect-[4/5] overflow-hidden rounded-md bg-card">
-        <ArtImage src={artwork.primary_image_url} alt={artwork.title} className="h-full w-full object-cover bg-card!" />
+        <ArtImage src={cardImage(artwork)} alt={artwork.title} className="h-full w-full object-cover bg-card!" />
         <span className="absolute left-2 top-2 rounded bg-brand px-2 py-0.5 text-xs text-brand-foreground">
           {tag}
         </span>
