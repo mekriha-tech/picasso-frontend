@@ -114,7 +114,7 @@ describe("foreign or unknown artwork", () => {
   });
 });
 
-describe("full cycle: create draft, add a photo, edit, publish, unlist", () => {
+describe("full cycle: create draft, add a photo, retitle, publish, unlist", () => {
   it("works end to end against a stateful fake API", async () => {
     let artwork = null;
     const images = [];
@@ -125,7 +125,11 @@ describe("full cycle: create draft, add a photo, edit, publish, unlist", () => {
       },
       [`GET ${BASE}/w-1`]: () => ({ body: artwork }),
       [`GET ${BASE}/w-1/images`]: () => ({ body: images }),
-      [`PATCH ${BASE}/w-1`]: (req) => ({ body: (artwork = { ...artwork, ...req.body }) }),
+      // A never-published artwork gets a new slug when its title changes (frontend#31).
+      [`PATCH ${BASE}/w-1`]: (req) => {
+        const slug = req.body.title ? req.body.title.toLowerCase() : artwork.slug;
+        return { body: (artwork = { ...artwork, ...req.body, slug }) };
+      },
       [`POST ${BASE}/w-1/publish`]: () => ({ body: (artwork = { ...artwork, status: "published" }) }),
       [`POST ${BASE}/w-1/unlist`]: () => ({ body: (artwork = { ...artwork, status: "unlisted" }) }),
     });
@@ -148,6 +152,8 @@ describe("full cycle: create draft, add a photo, edit, publish, unlist", () => {
     await user.upload(screen.getByLabelText("Choose photos to upload"), imageFile());
     await screen.findByText("Main photo");
 
+    await user.clear(screen.getByLabelText(/^Title/));
+    await user.type(screen.getByLabelText(/^Title/), "Dusk");
     await user.type(screen.getByLabelText("Year"), "2025");
     await user.type(screen.getByLabelText("Medium"), "Oil");
     expect(screen.getByRole("button", { name: "Publish" })).toBeDisabled();
@@ -155,7 +161,7 @@ describe("full cycle: create draft, add a photo, edit, publish, unlist", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Publish" })).toBeEnabled());
 
     await user.click(screen.getByRole("button", { name: "Publish" }));
-    expect(await screen.findByRole("link", { name: "View it" })).toHaveAttribute("href", "/artworks/dawn");
+    expect(await screen.findByRole("link", { name: "View it" })).toHaveAttribute("href", "/artworks/dusk");
     await user.click(screen.getByRole("button", { name: "Unlist" }));
     expect(await screen.findByText("Unlisted")).toBeInTheDocument();
   });
