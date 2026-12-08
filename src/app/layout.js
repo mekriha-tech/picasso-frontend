@@ -11,7 +11,7 @@ const siteUrl =
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Canvico — art auctions and virtual gallery", template: "%s · Canvico" },
-  description: "Where art finds its audience: collect, bid on and exhibit original work.",
+  description: "Collect, bid on and exhibit original work.",
   applicationName: "Canvico",
   openGraph: { siteName: "Canvico", type: "website" },
   twitter: { card: "summary_large_image" },

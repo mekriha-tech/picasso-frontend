@@ -155,7 +155,7 @@ export function HomeFooter() {
         <div className="max-w-sm">
           <Logo className="h-14" sizes="132px" />
           <p className="mt-2 text-sm text-muted-foreground">
-            Where art finds its audience: collect, bid on and exhibit original work.
+            Collect, bid on and exhibit original work.
           </p>
         </div>
         <div className="flex gap-12 text-sm">
