@@ -62,7 +62,7 @@ export default function StudioOverviewPage() {
         <li>
           <Link href="/studio/profile" className={card}>
             <span className="font-medium">Your profile</span>
-            <span className="mt-1 block text-sm text-muted-foreground">Photo, statement and links.</span>
+            <span className="mt-1 block text-sm text-muted-foreground">Photo and statement.</span>
           </Link>
         </li>
       </ul>

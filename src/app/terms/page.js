@@ -1,0 +1,75 @@
+import Link from "next/link";
+import LegalPage, { Contact, Part } from "@/components/legal/LegalPage";
+
+export const metadata = {
+  title: "Terms",
+  description: "The terms for browsing Canvico, holding an account and showing work as an artist.",
+};
+
+export default function TermsPage() {
+  return (
+    <LegalPage title="Terms of use">
+      <p className="mt-8">
+        These terms apply when you use Canvico, an online gallery of original art. By using the site you agree to them.
+        Our{" "}
+        <Link href="/privacy" className="underline underline-offset-2">
+          privacy policy
+        </Link>{" "}
+        says how we handle your information.
+      </p>
+
+      <Part title="Browsing">
+        <p>
+          You may look at the site for your own enjoyment. Artworks, images and text belong to the artists or to
+          Canvico. Do not copy, resell or reuse them without the owner’s permission.
+        </p>
+      </Part>
+
+      <Part title="Buying">
+        <p>
+          Purchases are not available through the site yet. A price or a “Sale” label is for
+          information only and is not an offer you can accept on the site.
+        </p>
+      </Part>
+
+      <Part title="Accounts">
+        <ul>
+          <li>Give accurate details and keep your password to yourself.</li>
+          <li>You are responsible for what is done with your account.</li>
+          <li>We may deactivate an account that breaks these terms or puts others or the site at risk.</li>
+        </ul>
+      </Part>
+
+      <Part title="Artists">
+        <ul>
+          <li>Show only work you made, or that you have the right to show, and describe it honestly.</li>
+          <li>You keep the rights to your work.</li>
+          <li>
+            You allow us to store, resize and display what you upload so that we can show it on Canvico. You can ask us
+            to take it down.
+          </li>
+        </ul>
+      </Part>
+
+      <Part title="Use the site fairly">
+        <p>
+          Do not upload anything unlawful, harmful or that infringes someone else’s rights, and do not try to break
+          into, overload or scrape the site.
+        </p>
+      </Part>
+
+      <Part title="The service">
+        <p>
+          Canvico is still being built. It is provided as it is: features may change or stop, and we cannot promise
+          that it will always be available or free of mistakes. As far as the law allows, we are not liable for losses
+          that come from using it.
+        </p>
+      </Part>
+
+      <Part title="Changes and contact">
+        <p>If these terms change, we will update this page and the date at the top.</p>
+        <Contact lead="With questions about these terms, " />
+      </Part>
+    </LegalPage>
+  );
+}

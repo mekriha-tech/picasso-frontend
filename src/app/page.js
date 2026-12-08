@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import LegalLinks from "@/components/legal/LegalLinks";
 import ArtworkCard from "@/components/ArtworkCard";
 import GatedAction from "@/components/GatedAction";
 import LandingGate from "@/components/home/LandingGate";
@@ -60,6 +61,7 @@ export default async function LandingPage() {
         <VrPreview works={items} cta={<GatedAction className={btn}>Enter the gallery</GatedAction>} />
         <footer className="flex flex-col items-center gap-3 border-t border-border py-8 text-xs text-muted-foreground">
           <Logo className="h-10" sizes="94px" />
+          <LegalLinks className="justify-center" />
           <p>© Canvico</p>
         </footer>
       </div>

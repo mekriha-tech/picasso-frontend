@@ -4,28 +4,13 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import glassImage from "@/assets/auth-glass.jpg";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import ConsentNote from "@/components/legal/ConsentNote";
 import { checkEmail, login } from "@/lib/auth-api";
 import { finishLogin } from "@/lib/finish-login";
 import { forwardNextParam } from "@/lib/redirect";
 import Image from "next/image";
 import Link from "next/link";
 import Logo from "@/components/Logo";
-
-function AppleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-current">
-      <path d="M16.365 1.43c0 1.14-.42 2.2-1.12 3.02-.85.99-2.24 1.76-3.4 1.67a3.6 3.6 0 0 1 1.13-2.9c.77-.87 2.1-1.53 3.2-1.6.06.27.19.53.19.81zM20.6 17.09c-.55 1.28-.82 1.85-1.53 2.98-1 1.58-2.4 3.55-4.14 3.56-1.55.02-1.95-1.01-4.05-1-2.1.01-2.54 1.02-4.09 1-1.74-.01-3.07-1.78-4.06-3.36C.09 15.86-.2 10.7 1.5 7.97c1.2-1.94 3.1-3.07 4.88-3.07 1.82 0 2.96 1.01 4.46 1.01 1.46 0 2.35-1.01 4.45-1.01 1.59 0 3.27.87 4.47 2.36-3.93 2.16-3.29 7.79 1.84 9.83z" />
-    </svg>
-  );
-}
-
-function FacebookIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-current">
-      <path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.96h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z" />
-    </svg>
-  );
-}
 
 function EyeIcon() {
   return (
@@ -166,27 +151,15 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              <p className="mt-6 text-center text-sm text-muted-foreground">
-                Or continue with
-              </p>
+              {/* Google's button is the only other way in, and only when it is configured. */}
+              {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
+                <>
+                  <p className="mt-6 text-center text-sm text-muted-foreground">Or continue with</p>
+                  <GoogleSignInButton className="mt-4" />
+                </>
+              )}
 
-              <GoogleSignInButton className="mt-4" />
-
-              <div className="mt-4 grid grid-cols-2 gap-4">
-                {[
-                  { label: "Apple", icon: <AppleIcon /> },
-                  { label: "Facebook", icon: <FacebookIcon /> },
-                ].map((provider) => (
-                  <button
-                    key={provider.label}
-                    type="button"
-                    aria-label={`Continue with ${provider.label}`}
-                    className="flex h-14 items-center justify-center rounded-full border border-border-strong text-foreground transition-colors hover:bg-accent"
-                  >
-                    {provider.icon}
-                  </button>
-                ))}
-              </div>
+              <ConsentNote className="mt-6" />
             </div>
           ) : (
             <div>

@@ -6,6 +6,7 @@ import Logo from "@/components/Logo";
 import ArtImage from "@/components/ArtImage";
 import Avatar from "@/components/Avatar";
 import GatedAction from "@/components/GatedAction";
+import LegalLinks from "@/components/legal/LegalLinks";
 import { unavailableLabel } from "@/lib/availability";
 import { formatINR } from "@/lib/format";
 import { cardImage } from "@/lib/images";
@@ -167,9 +168,10 @@ export function HomeFooter() {
           ))}
         </div>
       </div>
-      <p className="mx-auto max-w-7xl px-6 pb-8 text-xs text-muted-foreground">
-        © Canvico. All Rights Reserved.
-      </p>
+      <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 px-6 pb-8 text-xs text-muted-foreground">
+        <p>© Canvico. All Rights Reserved.</p>
+        <LegalLinks />
+      </div>
     </footer>
   );
 }

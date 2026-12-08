@@ -1,5 +1,6 @@
 import "./globals.css";
 import SessionGuard from "@/components/SessionGuard";
+import SiteFooter from "@/components/SiteFooter";
 
 // Social previews need absolute image URLs. Railway provides RAILWAY_PUBLIC_DOMAIN; set SITE_URL
 // to use a custom domain instead. Both are read at build time.
@@ -21,7 +22,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <SessionGuard>{children}</SessionGuard>
+        <SessionGuard>
+          {children}
+          <SiteFooter />
+        </SessionGuard>
       </body>
     </html>
   );
