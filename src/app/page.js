@@ -32,7 +32,7 @@ export default async function LandingPage() {
             Original art, auctioned and shown in a virtual gallery.
           </h1>
           <p className="mt-6 max-w-xl text-muted-foreground">
-            Canvico is an online gallery of original art and the artists who make it. Browse a selection below. Create a free account to see the full collection, bid, and enter the gallery.
+            Canvico is an online gallery of original art and the artists who make it. Browse a selection below. Create a free account to see the full collection and enter the gallery.
           </p>
           <Link href="/signup" className={`${btn} mt-8 inline-block`}>
             Join Canvico
