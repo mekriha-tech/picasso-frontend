@@ -39,7 +39,7 @@ export default function ChangePasswordPage() {
       // clear locally either way
     }
     clearAccessToken();
-    router.push("/login");
+    router.push("/");
   }
 
   return (

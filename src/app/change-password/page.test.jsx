@@ -114,7 +114,7 @@ describe("/change-password", () => {
     render(<ChangePasswordPage />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Sign out" }));
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/login"));
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/"));
     expect(api.calls("POST /api/v1/auth/logout")).toHaveLength(1);
   });
 });
