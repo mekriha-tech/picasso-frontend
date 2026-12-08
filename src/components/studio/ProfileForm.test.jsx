@@ -26,7 +26,13 @@ describe("ProfileForm", () => {
     expect(screen.getByLabelText(/Primary medium/)).toHaveValue("Oil painting");
     expect(screen.getByLabelText("Years practising")).toHaveValue("12");
     expect(screen.getByLabelText("Artist statement")).toHaveValue("I paint cold light.");
-    expect(screen.getByLabelText("Website")).toHaveValue("https://elena.example");
+    expect(screen.getByLabelText("Location")).toHaveValue("Pune");
+  });
+
+  it("has no website or Instagram inputs", () => {
+    render(<ProfileForm profile={PROFILE} />);
+    expect(screen.queryByLabelText(/website/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/instagram/i)).not.toBeInTheDocument();
   });
 
   it("saves edits, sending numbers as numbers and blanks as null", async () => {
@@ -37,7 +43,7 @@ describe("ProfileForm", () => {
     render(<ProfileForm profile={PROFILE} onSaved={onSaved} />);
     await user.clear(screen.getByLabelText(/Primary medium/));
     await user.type(screen.getByLabelText(/Primary medium/), "Gouache");
-    await user.clear(screen.getByLabelText("Instagram"));
+    await user.clear(screen.getByLabelText("Location"));
     await user.click(screen.getByRole("button", { name: "Save profile" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Saved.");
@@ -46,9 +52,7 @@ describe("ProfileForm", () => {
       primary_medium: "Gouache",
       years_practising: 12,
       statement: "I paint cold light.",
-      website_url: "https://elena.example",
-      instagram: null,
-      location: "Pune",
+      location: null,
     });
     expect(onSaved).toHaveBeenCalled();
   });
@@ -71,14 +75,14 @@ describe("ProfileForm", () => {
     mockApi({
       [PATCH]: {
         status: 422,
-        body: { detail: { website_url: ["Website must start with https://."], statement: ["Keep it under 2000 characters."] } },
+        body: { detail: { location: ["Keep the location short."], statement: ["Keep it under 2000 characters."] } },
       },
     });
     const user = userEvent.setup();
     render(<ProfileForm profile={PROFILE} />);
     await user.click(screen.getByRole("button", { name: "Save profile" }));
     await waitFor(() =>
-      expect(screen.getByLabelText("Website")).toHaveAccessibleDescription(/Website must start with https:\/\/\./),
+      expect(screen.getByLabelText("Location")).toHaveAccessibleDescription(/Keep the location short\./),
     );
     expect(screen.getByLabelText("Artist statement")).toHaveAccessibleDescription(/under 2000/);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

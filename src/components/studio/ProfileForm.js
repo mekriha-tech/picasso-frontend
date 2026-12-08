@@ -10,8 +10,6 @@ const toForm = (p) => ({
   primary_medium: p.primary_medium ?? "",
   years_practising: p.years_practising ?? "",
   statement: p.statement ?? "",
-  website_url: p.website_url ?? "",
-  instagram: p.instagram ?? "",
   location: p.location ?? "",
 });
 
@@ -51,8 +49,6 @@ export default function ProfileForm({ profile, onSaved }) {
         primary_medium: values.primary_medium.trim(),
         years_practising: years === "" ? null : Number(years),
         statement: values.statement.trim() || null,
-        website_url: values.website_url.trim() || null,
-        instagram: values.instagram.trim() || null,
         location: values.location.trim() || null,
       });
       setValues(toForm(updated));
@@ -85,8 +81,6 @@ export default function ProfileForm({ profile, onSaved }) {
       />
       <Field label="Location" value={values.location} onChange={set("location")} error={errors.location} autoComplete="address-level2" />
       <Field as="textarea" label="Artist statement" value={values.statement} onChange={set("statement")} error={errors.statement} />
-      <Field label="Website" type="url" value={values.website_url} onChange={set("website_url")} error={errors.website_url} hint="Must start with https://" autoComplete="url" />
-      <Field label="Instagram" value={values.instagram} onChange={set("instagram")} error={errors.instagram} hint="Your handle or profile link." />
 
       {formError && (
         <p role="alert" className="text-sm text-destructive">
