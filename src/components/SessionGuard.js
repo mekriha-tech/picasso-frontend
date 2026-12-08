@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import { loadCurrentUser, onPasswordChangeRequired } from "@/lib/auth-api";
 import { CHANGE_PASSWORD_PATH, changePasswordPath } from "@/lib/redirect";
 
+// The legal pages stay readable for everyone, whatever the state of their account.
+const READABLE = ["/privacy", "/terms"];
+
 // Route guard for accounts that still have a temporary password. Wraps every page (root layout):
 //  - on each navigation it reads the user (cached, GET /auth/me) and, if must_change_password
 //    is set, replaces whatever page was requested with a redirect to /change-password;
@@ -17,6 +20,7 @@ export default function SessionGuard({ children }) {
   const pathname = usePathname();
   const [blocked, setBlocked] = useState(false);
   const onChangePage = pathname === CHANGE_PASSWORD_PATH;
+  const open = onChangePage || READABLE.includes(pathname);
 
   useEffect(() => {
     const send = () => {
@@ -28,7 +32,7 @@ export default function SessionGuard({ children }) {
   }, [router]);
 
   useEffect(() => {
-    if (onChangePage) return undefined; // that page does its own check
+    if (open) return undefined; // the change-password page does its own check
     let live = true;
     loadCurrentUser()
       .then((user) => {
@@ -47,9 +51,9 @@ export default function SessionGuard({ children }) {
     return () => {
       live = false;
     };
-  }, [pathname, onChangePage, router]);
+  }, [pathname, open, router]);
 
-  if (blocked && !onChangePage) {
+  if (blocked && !open) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-6">
         <p role="status" className="text-muted-foreground">
