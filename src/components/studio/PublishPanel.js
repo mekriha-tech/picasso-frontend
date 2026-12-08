@@ -71,7 +71,7 @@ export default function PublishPanel({ artwork, imageCount, dirty = false, onCha
 
       {submitting && artwork.review_note && (
         <div className="rounded-md border border-destructive/40 p-3 text-sm">
-          <p className="font-medium">Sent back by Picasso</p>
+          <p className="font-medium">Sent back by Canvico</p>
           <p className="mt-1 whitespace-pre-line break-words">{artwork.review_note}</p>
         </div>
       )}
@@ -100,7 +100,7 @@ export default function PublishPanel({ artwork, imageCount, dirty = false, onCha
       {pending && (
         <>
           <p className="text-sm text-muted-foreground">
-            Picasso is reviewing this work. It goes live once it is approved. Withdraw it if you need to change something.
+            Canvico is reviewing this work. It goes live once it is approved. Withdraw it if you need to change something.
           </p>
           {step("Withdraw", "Withdrawing…", withdrawMyArtwork, "draft", { className: outline })}
         </>

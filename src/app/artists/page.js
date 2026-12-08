@@ -51,7 +51,7 @@ export default function ArtistsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted">
+    <div className="min-h-screen bg-background">
       <SiteHeader
         right={
           <Link href={loggedIn ? "/home" : "/"} className="text-muted-foreground">

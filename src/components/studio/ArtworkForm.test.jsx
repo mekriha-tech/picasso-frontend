@@ -42,14 +42,14 @@ describe("ArtworkForm", () => {
     render(<ArtworkForm />);
     expect(screen.queryByLabelText(/price/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/listing type/i)).not.toBeInTheDocument();
-    expect(screen.getByText("Picasso decides whether a work is for sale, and sets its price.")).toBeInTheDocument();
+    expect(screen.getByText("Canvico decides whether a work is for sale, and sets its price.")).toBeInTheDocument();
   });
 
   it("shows an existing listing type and price read-only", () => {
     render(<ArtworkForm artwork={ARTWORK} />);
     expect(screen.getByText("For sale")).toBeInTheDocument();
     expect(screen.getByText("₹ 16,000")).toBeInTheDocument();
-    expect(screen.getByText(/Set by Picasso/)).toBeInTheDocument();
+    expect(screen.getByText(/Set by Canvico/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/price/i)).not.toBeInTheDocument();
   });
 

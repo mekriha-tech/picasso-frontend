@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import AccountMenu from "@/components/home/AccountMenu";
+import Logo from "@/components/Logo";
 
 const EXPLORE = [{ label: "Artworks" }, { label: "Auctions" }, { label: "Upcoming Exhibition" }, { label: "VR Gallery", href: "/gallery" }];
 
@@ -13,8 +14,8 @@ export default function HomeHeader({ user, onSearch, onSignOut }) {
   return (
     <header className="relative z-20 border-b border-border bg-background">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-6">
-        <Link href="/home" className="text-xl font-semibold tracking-tight text-brand">
-          Picasso
+        <Link href="/home" className="shrink-0">
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm md:flex">

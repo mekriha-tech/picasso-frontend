@@ -53,7 +53,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted px-6 py-12">
+    <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
       <div className="w-full max-w-2xl rounded-2xl bg-card p-10 shadow-[0_1px_2px_rgba(0,0,0,0.06)] sm:p-14">
         <h1 className="text-[2rem] font-medium leading-tight tracking-tight text-foreground">
           Dashboard

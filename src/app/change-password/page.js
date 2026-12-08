@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ChangePasswordForm from "@/components/ChangePasswordForm";
@@ -43,7 +44,8 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted px-4 py-10 sm:px-6">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10 sm:px-6">
+      <Logo className="mb-6 h-16" sizes="150px" />
       <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-[0_1px_2px_rgba(0,0,0,0.06)] sm:p-10">
         <h1 className="text-[1.75rem] font-medium leading-tight tracking-tight text-foreground sm:text-[2rem]">
           Choose a new password

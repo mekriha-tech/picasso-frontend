@@ -54,11 +54,11 @@ export function toPayload(values, baseline, { create }) {
   return payload;
 }
 
-// What Picasso decided about selling the work, for reading only.
+// What Canvico decided about selling the work, for reading only.
 function Listing({ artwork }) {
   if (!artwork) {
     return (
-      <p className="text-sm text-muted-foreground">Picasso decides whether a work is for sale, and sets its price.</p>
+      <p className="text-sm text-muted-foreground">Canvico decides whether a work is for sale, and sets its price.</p>
     );
   }
   const price = formatINR(artwork.price);
@@ -76,7 +76,7 @@ function Listing({ artwork }) {
           </div>
         )}
       </dl>
-      <p className="mt-2 text-muted-foreground">Set by Picasso. Contact us to change it.</p>
+      <p className="mt-2 text-muted-foreground">Set by Canvico. Contact us to change it.</p>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import GatedAction from "@/components/GatedAction";
+import Logo from "@/components/Logo";
 import HomeHeader from "@/components/home/HomeHeader";
 import { ArtistTile, ComingSoon, HomeFooter, Rail, RailCard, Section, Tabs } from "@/components/home/Rails";
 import { clearAccessToken, getMe, initSession, logout } from "@/lib/auth-api";
@@ -105,7 +106,7 @@ export default function HomePage() {
   const curated = [...(featured?.sale ?? []), ...(featured?.auction ?? []), ...(featured?.display ?? [])];
 
   return (
-    <div className="min-h-screen bg-muted text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <HomeHeader user={user} onSearch={search} onSignOut={signOut} />
       {error && (
         <p role="alert" className="mx-auto max-w-7xl px-6 pt-6 text-destructive">
@@ -113,11 +114,14 @@ export default function HomePage() {
         </p>
       )}
 
-      <section className="bg-gradient-to-b from-neutral-700 to-neutral-950 text-white">
-        <div className="mx-auto max-w-7xl px-6 pb-8 pt-16 md:pt-24">
-          <h1 className="text-6xl font-bold tracking-tight text-white/70 md:text-8xl">PICASSO</h1>
-          <p className="mt-3 text-xl text-white/90 md:text-2xl">Where Art Finds Its Audience</p>
-          <div className="mt-10 flex flex-col gap-5 rounded-xl bg-white/15 p-5 backdrop-blur md:flex-row md:items-center">
+      <section>
+        <div className="mx-auto max-w-7xl px-6 pb-2 pt-10 md:pt-14">
+          <h1>
+            <Logo className="h-28 md:h-44" sizes="(min-width: 768px) 411px, 261px" />
+          </h1>
+          <p className="mt-4 text-xl text-brand md:text-2xl">Where Art Finds Its Audience</p>
+          {/* The one dark panel on the site: the VR gallery. */}
+          <div className="mt-8 flex flex-col gap-5 rounded-xl bg-neutral-950 p-5 text-white md:flex-row md:items-center">
             <div className="md:w-72">
               <p className="font-medium">VR Gallery</p>
               <p className="mt-1 text-xs text-white/80">
@@ -125,7 +129,7 @@ export default function HomePage() {
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <GatedAction
-                  className={`${pill} bg-black text-white`}
+                  className={`${pill} bg-white font-medium text-brand`}
                   onAllowed={() => router.push("/gallery")}
                 >
                   Enter the gallery
@@ -149,7 +153,7 @@ export default function HomePage() {
             <div
               role="img"
               aria-label="Preview of the virtual gallery"
-              className="relative h-28 flex-1 overflow-hidden rounded-lg bg-white/10 md:h-32"
+              className="relative h-28 overflow-hidden rounded-lg bg-white/10 md:h-32 md:flex-1"
             >
               <div className="vr-drift absolute inset-0 flex gap-4 p-3">
                 {[0, 1, 2, 3, 4, 5].map((i) => (

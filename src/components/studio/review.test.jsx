@@ -61,7 +61,7 @@ describe("draft, not yet approved", () => {
       { review_note: "Please add a sharper photo." },
       { [`POST ${ONE}/submit`]: { status: 409, body: { detail: "This artwork is already waiting for review." } } },
     );
-    expect(screen.getByText("Sent back by Picasso")).toBeInTheDocument();
+    expect(screen.getByText("Sent back by Canvico")).toBeInTheDocument();
     expect(screen.getByText("Please add a sharper photo.")).toBeInTheDocument();
     await user.click(button("Submit for review"));
     expect(await screen.findByRole("alert")).toHaveTextContent("already waiting for review");

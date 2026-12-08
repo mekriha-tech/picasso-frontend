@@ -18,11 +18,11 @@ const REFRESH = "POST /api/v1/auth/refresh";
 const ME = "GET /api/v1/auth/me";
 // A returning visitor after a reload: only the hint is stored, the token is not.
 const returning = () => window.localStorage.setItem("picasso_has_session", "1");
-const gate = () => screen.getByText("Join Picasso").closest("[class~='group/landing']");
+const gate = () => screen.getByText("Join Canvico").closest("[class~='group/landing']");
 const landing = () =>
   render(
     <LandingGate>
-      <p>Join Picasso</p>
+      <p>Join Canvico</p>
     </LandingGate>,
   );
 
@@ -38,7 +38,7 @@ afterEach(() => {
 describe("landing page", () => {
   it("is still rendered on the server, with nothing hidden", async () => {
     const html = renderToString(await LandingPage());
-    expect(html).toContain("Join Picasso");
+    expect(html).toContain("Join Canvico");
     expect(html).toContain("Log in to see more");
     expect(html).not.toMatch(/data-restoring=/);
   });
@@ -104,13 +104,13 @@ describe("landing page", () => {
     render(
       <SessionGuard>
         <LandingGate>
-          <p>Join Picasso</p>
+          <p>Join Canvico</p>
         </LandingGate>
       </SessionGuard>,
     );
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/change-password"));
     expect(nav.replace).not.toHaveBeenCalledWith("/home");
-    expect(screen.queryByText("Join Picasso")).not.toBeInTheDocument();
+    expect(screen.queryByText("Join Canvico")).not.toBeInTheDocument();
   });
 });
 
@@ -136,12 +136,12 @@ describe("header logo", () => {
   it("goes to / for visitors and /home when signed in", async () => {
     mockApi({});
     const { unmount } = render(<SiteHeader />);
-    expect(screen.getByRole("link", { name: "Picasso" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Canvico" })).toHaveAttribute("href", "/");
     unmount();
 
     returning();
     mockApi({ [REFRESH]: { body: { access_token: "t" } }, [ME]: { body: BUYER_ME } });
     render(<SiteHeader />);
-    await waitFor(() => expect(screen.getByRole("link", { name: "Picasso" })).toHaveAttribute("href", "/home"));
+    await waitFor(() => expect(screen.getByRole("link", { name: "Canvico" })).toHaveAttribute("href", "/home"));
   });
 });

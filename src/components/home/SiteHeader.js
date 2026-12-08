@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AccountMenu from "@/components/home/AccountMenu";
+import Logo from "@/components/Logo";
 import { clearAccessToken, loadCurrentUser, logout } from "@/lib/auth-api";
 
 // `right` is always shown; `guest` only to visitors (signed-in users get the account menu, and the
@@ -38,8 +39,8 @@ export default function SiteHeader({ right, guest = null }) {
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link href={user ? "/home" : "/"} className="text-lg font-medium tracking-tight">
-          Picasso
+        <Link href={user ? "/home" : "/"} className="shrink-0">
+          <Logo />
         </Link>
         <div className="flex items-center gap-4 text-sm">
           {right}

@@ -28,7 +28,7 @@ export default function GalleryPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-muted">
+    <div className="min-h-screen bg-background">
       <SiteHeader
         right={
           <Link href="/home" className="text-muted-foreground">

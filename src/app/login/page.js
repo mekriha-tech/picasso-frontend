@@ -9,6 +9,7 @@ import { finishLogin } from "@/lib/finish-login";
 import { forwardNextParam } from "@/lib/redirect";
 import Image from "next/image";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 
 function AppleIcon() {
   return (
@@ -111,7 +112,10 @@ export default function LoginPage() {
 
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted px-6 py-12">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 py-12">
+      <Link href="/" className="mb-6">
+        <Logo className="h-16" sizes="150px" />
+      </Link>
       <div className="w-full max-w-5xl rounded-2xl bg-card p-10 shadow-[0_1px_2px_rgba(0,0,0,0.06)] sm:p-14">
         <div className="grid items-center gap-12 md:grid-cols-2">
           <Image
@@ -194,7 +198,7 @@ export default function LoginPage() {
                 <div className="relative">
                   <label
                     htmlFor={passwordId}
-                    className="absolute -top-2 left-3 bg-card px-1 text-xs text-ring"
+                    className="absolute -top-2 left-3 bg-card px-1 text-xs text-muted-foreground"
                   >
                     Password
                   </label>
