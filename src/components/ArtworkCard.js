@@ -4,7 +4,7 @@ import { unavailableLabel } from "@/lib/availability";
 import { formatINR } from "@/lib/format";
 import { cardImage } from "@/lib/images";
 
-const BADGES = { auction: "Auction", sale: "For sale", display: "On display", sold: "Sold" };
+const BADGES = { auction: "On display", sale: "For sale", display: "On display", sold: "Sold" };
 
 export default function ArtworkCard({ artwork, href }) {
   const price = formatINR(artwork.price ?? artwork.sold_price);

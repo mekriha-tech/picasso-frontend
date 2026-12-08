@@ -27,7 +27,7 @@ export default function TermsPage() {
 
       <Part title="Buying">
         <p>
-          Purchases are not available through the site yet. A price or a label such as “Sale” or “Bidding” is for
+          Purchases are not available through the site yet. A price or a “Sale” label is for
           information only and is not an offer you can accept on the site.
         </p>
       </Part>

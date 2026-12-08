@@ -126,7 +126,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <div>
               <h2 className="text-lg font-medium">VR Gallery</h2>
-              <p className="text-sm text-white/75">Join the exhibition &amp; showcase your art.</p>
+              <p className="text-sm text-white/75">Walk through the exhibition.</p>
             </div>
             <div className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:flex sm:w-auto">
               <GatedAction
@@ -185,11 +185,6 @@ export default function HomePage() {
           </Rail>
         </Section>
       )}
-
-      <Section title="Auctions">
-        <Tabs tabs={["Live", "Upcoming", "Past"]} active="Live" />
-        <ComingSoon>Live auctions and bidding are coming soon.</ComingSoon>
-      </Section>
 
       <Section title="Art Exhibitions">
         <ComingSoon>Exhibitions are coming soon.</ComingSoon>

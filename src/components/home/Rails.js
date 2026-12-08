@@ -11,7 +11,7 @@ import { unavailableLabel } from "@/lib/availability";
 import { formatINR } from "@/lib/format";
 import { cardImage } from "@/lib/images";
 
-const TAGS = { sale: "Sale", auction: "Bidding", display: "Showcase" };
+const TAGS = { sale: "Sale", auction: "Showcase", display: "Showcase" };
 
 export function Section({ title, action, children }) {
   return (
@@ -140,7 +140,7 @@ export function ArtistTile({ artist, className = "w-56 shrink-0 snap-start md:w-
   );
 }
 
-// For sections the backend cannot feed yet (auctions, exhibitions, testimonials).
+// For sections the backend cannot feed yet (exhibitions, testimonials).
 export function ComingSoon({ children }) {
   return (
     <div className="rounded-lg border border-dashed border-border-strong px-6 py-10 text-center text-sm text-muted-foreground">
@@ -156,7 +156,7 @@ export function HomeFooter() {
         <div className="max-w-sm">
           <Logo className="h-14" sizes="132px" />
           <p className="mt-2 text-sm text-muted-foreground">
-            Collect, bid on and exhibit original work.
+            Original art, shown online and in a virtual gallery.
           </p>
         </div>
         <div className="flex gap-12 text-sm">
