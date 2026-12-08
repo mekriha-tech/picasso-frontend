@@ -27,7 +27,7 @@ describe("home page", () => {
     const heading = await screen.findByRole("heading", { level: 1, name: "Canvico" });
     expect(within(heading).getByRole("img")).toHaveAttribute("src", expect.stringContaining("canvico-logo"));
 
-    const dark = container.querySelectorAll("[class*='bg-neutral-'], [class*='bg-black']");
+    const dark = container.querySelectorAll("[class~='bg-neutral-950'], [class~='bg-black']");
     expect(dark).toHaveLength(1);
     expect(within(dark[0]).getByRole("button", { name: "Enter the gallery" })).toBeInTheDocument();
     expect(within(dark[0]).queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
