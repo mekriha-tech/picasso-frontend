@@ -6,13 +6,13 @@ import { uploadFile } from "./upload";
 // one-file fix. Source of truth: docs/openapi.json and API_REFERENCE.md in picasso-backend.
 
 // --- My artist profile ----------------------------------------------------------------------
+// The API also has website_url and instagram; the studio no longer edits them (frontend#52), and
+// leaving them out of the PATCH keeps whatever is stored.
 export const PROFILE_FIELDS = [
   "display_name",
   "primary_medium",
   "years_practising",
   "statement",
-  "website_url",
-  "instagram",
   "location",
 ];
 
