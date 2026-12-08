@@ -89,15 +89,19 @@ export default function StudioShell({ children }) {
     <StudioUserContext.Provider value={user}>
       <div className="min-h-screen bg-background">
         <header className="border-b border-border bg-background">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
             <Link href="/studio" className="flex shrink-0 items-center gap-2 text-lg font-medium tracking-tight">
-              <Logo /> <span className="text-muted-foreground">Studio</span>
+              <Logo className="h-8 sm:h-11" /> <span className="text-muted-foreground">Studio</span>
             </Link>
-            <div className="flex items-center gap-3 text-sm">
-              <Link href="/home" className="hidden text-muted-foreground hover:text-foreground sm:inline">
+            <div className="flex items-center gap-1 whitespace-nowrap text-sm sm:gap-3">
+              {/* At every width: it is the way back to the public site. */}
+              <Link href="/home" className="flex min-h-11 items-center px-2 text-muted-foreground hover:text-foreground">
                 View site
               </Link>
-              <Avatar src={user.avatar_url} name={user.full_name || user.email} size={32} decorative />
+              {/* Decoration only, so it is what makes way on a phone. */}
+              <span className="hidden sm:flex">
+                <Avatar src={user.avatar_url} name={user.full_name || user.email} size={32} decorative />
+              </span>
               <button
                 type="button"
                 onClick={signOut}
