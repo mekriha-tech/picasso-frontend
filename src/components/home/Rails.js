@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import Logo from "@/components/Logo";
 import ArtImage from "@/components/ArtImage";
 import Avatar from "@/components/Avatar";
 import GatedAction from "@/components/GatedAction";
-import Logo from "@/components/Logo";
 import { formatINR } from "@/lib/format";
 import { cardImage } from "@/lib/images";
 
