@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
@@ -86,11 +87,11 @@ export default function StudioShell({ children }) {
   const user = state.user;
   return (
     <StudioUserContext.Provider value={user}>
-      <div className="min-h-screen bg-muted">
+      <div className="min-h-screen bg-background">
         <header className="border-b border-border bg-background">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-            <Link href="/studio" className="text-lg font-medium tracking-tight">
-              Picasso <span className="text-muted-foreground">Studio</span>
+            <Link href="/studio" className="flex shrink-0 items-center gap-2 text-lg font-medium tracking-tight">
+              <Logo /> <span className="text-muted-foreground">Studio</span>
             </Link>
             <div className="flex items-center gap-3 text-sm">
               <Link href="/home" className="hidden text-muted-foreground hover:text-foreground sm:inline">
@@ -121,7 +122,7 @@ export default function StudioShell({ children }) {
                       <Link
                         href={item.href}
                         aria-current={active ? "page" : undefined}
-                        className={`${base} ${active ? "bg-background font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                        className={`${base} ${active ? "bg-card font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                       >
                         {item.label}
                       </Link>

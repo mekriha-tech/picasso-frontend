@@ -10,7 +10,7 @@ export const STATUS_LABELS = {
 
 export const LISTING_LABELS = { sale: "For sale", display: "On display", auction: "Auction" };
 
-// Listing types that exist today (Picasso sets them). `auction` is not built until Phase 4.
+// Listing types that exist today (Canvico sets them). `auction` is not built until Phase 4.
 export const LISTING_CHOICES = ["sale", "display"];
 
 // Only a backend with artwork review (picasso-backend#59) sends `approved`. Without it the studio

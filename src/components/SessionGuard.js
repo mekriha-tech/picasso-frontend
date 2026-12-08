@@ -51,7 +51,7 @@ export default function SessionGuard({ children }) {
 
   if (blocked && !onChangePage) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-muted px-6">
+      <main className="flex min-h-screen items-center justify-center bg-background px-6">
         <p role="status" className="text-muted-foreground">
           Taking you to change your password…
         </p>

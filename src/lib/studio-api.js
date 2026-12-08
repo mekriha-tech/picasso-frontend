@@ -41,7 +41,7 @@ export const ARTWORK_FIELDS = [
   "height_cm",
   "category",
 ];
-// `price` and `listing_type` are set by Picasso: the studio only reads them.
+// `price` and `listing_type` are set by Canvico: the studio only reads them.
 
 const artworkPath = (id) => `/api/v1/studio/artworks/${encodeURIComponent(id)}`;
 

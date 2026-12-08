@@ -1,12 +1,11 @@
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import ArtworkCard from "@/components/ArtworkCard";
 import GatedAction from "@/components/GatedAction";
 import LandingGate from "@/components/home/LandingGate";
 import SiteHeader from "@/components/home/SiteHeader";
 import VrPreview from "@/components/home/VrPreview";
 import { getLandingData } from "@/lib/catalogue-server";
-
-export const metadata = { title: "Picasso — art auctions and virtual gallery" };
 
 const btn = "rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground";
 
@@ -35,7 +34,7 @@ export default async function LandingPage() {
             Browse a selection below. Create a free account to see the full collection, bid, and enter the gallery.
           </p>
           <Link href="/signup" className={`${btn} mt-8 inline-block`}>
-            Join Picasso
+            Join Canvico
           </Link>
         </section>
 
@@ -59,7 +58,10 @@ export default async function LandingPage() {
         </section>
 
         <VrPreview cta={<GatedAction className={btn}>Enter the gallery</GatedAction>} />
-        <footer className="border-t border-border py-8 text-center text-xs text-muted-foreground">© Picasso</footer>
+        <footer className="flex flex-col items-center gap-3 border-t border-border py-8 text-xs text-muted-foreground">
+          <Logo className="h-10" sizes="94px" />
+          <p>© Canvico</p>
+        </footer>
       </div>
     </LandingGate>
   );

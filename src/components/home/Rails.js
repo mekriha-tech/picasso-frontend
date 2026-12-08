@@ -5,6 +5,7 @@ import { useState } from "react";
 import ArtImage from "@/components/ArtImage";
 import Avatar from "@/components/Avatar";
 import GatedAction from "@/components/GatedAction";
+import Logo from "@/components/Logo";
 import { formatINR } from "@/lib/format";
 import { cardImage } from "@/lib/images";
 
@@ -149,7 +150,7 @@ export function HomeFooter() {
     <footer className="mt-10 border-t border-border bg-background">
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-10 md:flex-row md:justify-between">
         <div className="max-w-sm">
-          <p className="text-xl font-semibold text-brand">Picasso</p>
+          <Logo className="h-14" sizes="132px" />
           <p className="mt-2 text-sm text-muted-foreground">
             Where art finds its audience: collect, bid on and exhibit original work.
           </p>
@@ -164,7 +165,7 @@ export function HomeFooter() {
         </div>
       </div>
       <p className="mx-auto max-w-7xl px-6 pb-8 text-xs text-muted-foreground">
-        © Picasso. All Rights Reserved.
+        © Canvico. All Rights Reserved.
       </p>
     </footer>
   );

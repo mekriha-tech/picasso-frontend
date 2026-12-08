@@ -1,6 +1,7 @@
 import glassImage from "@/assets/auth-glass.jpg";
 import Image from "next/image";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import { useRouter, useSearchParams  } from "next/navigation";
 import { useId, useState } from "react";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
@@ -84,7 +85,10 @@ export function SignupForm() {
     }
   };
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted px-6 py-12">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 py-12">
+      <Link href="/" className="mb-6">
+        <Logo className="h-16" sizes="150px" />
+      </Link>
       <div className="w-full max-w-5xl rounded-2xl bg-card p-10 shadow-[0_1px_2px_rgba(0,0,0,0.06)] sm:p-14">
         <div className="grid items-center gap-12 md:grid-cols-2">
           <Image

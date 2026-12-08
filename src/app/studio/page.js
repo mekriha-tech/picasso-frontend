@@ -50,7 +50,7 @@ export default function StudioOverviewPage() {
     <div className="space-y-6 rounded-2xl bg-card p-5 sm:p-8">
       <div>
         <h1 className="text-2xl font-medium tracking-tight">{first ? `Welcome, ${first}` : "Welcome to your studio"}</h1>
-        <p className="mt-2 text-muted-foreground">Manage your artworks and how you appear on Picasso.</p>
+        <p className="mt-2 text-muted-foreground">Manage your artworks and how you appear on Canvico.</p>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2">
         <li>
