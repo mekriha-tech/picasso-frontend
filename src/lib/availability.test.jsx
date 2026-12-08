@@ -47,25 +47,27 @@ describe.each(CASES)("%s", (_, overrides, label) => {
     expect(screen.queryByText(/^(sale|for sale)$/i)).not.toBeInTheDocument();
   });
 
-  it("has no Buy now on its page", async () => {
+  it("says so on its page, with nothing about buying", async () => {
     await page(work);
     expect(screen.getByText(label)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Buy now" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/buying through the site/i)).not.toBeInTheDocument();
   });
 });
 
 describe("a work that is still available", () => {
-  it("keeps Buy now and the sale tag, with no tag in the slider", async () => {
+  it("keeps the sale tag, offers no buy button, and says buying is not available", async () => {
     await page(WORK);
-    expect(screen.getByRole("button", { name: "Buy now" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /buy|bid/i })).not.toBeInTheDocument();
+    expect(screen.getByText("Buying through the site is not available yet.")).toBeInTheDocument();
     render(<RailCard artwork={WORK} />);
     expect(screen.getByText("Sale")).toBeInTheDocument();
     render(<ArtworkSlider works={[WORK]} label="Paintings" />);
     expect(screen.queryByText(/^(sold|reserved)$/i)).not.toBeInTheDocument();
   });
 
-  it.each(["sold", "reserved"])("offers no bid once an auction work is %s", async (status) => {
-    await page({ ...WORK, listing_type: "auction", status });
-    expect(screen.queryByRole("button", { name: "Place a bid" })).not.toBeInTheDocument();
+  it("offers no bidding on a work listed as an auction", async () => {
+    await page({ ...WORK, listing_type: "auction" });
+    expect(screen.queryByRole("button", { name: /buy|bid/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/auction|bidding/i)).not.toBeInTheDocument();
   });
 });

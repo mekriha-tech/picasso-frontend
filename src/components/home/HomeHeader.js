@@ -5,7 +5,7 @@ import { useState } from "react";
 import AccountMenu from "@/components/home/AccountMenu";
 import Logo from "@/components/Logo";
 
-const EXPLORE = [{ label: "Artworks" }, { label: "Auctions" }, { label: "Upcoming Exhibition" }, { label: "VR Gallery", href: "/gallery" }];
+const EXPLORE = [{ label: "Artworks" }, { label: "Upcoming Exhibition" }, { label: "VR Gallery", href: "/gallery" }];
 
 export default function HomeHeader({ user, onSearch, onSignOut }) {
   const [exploreOpen, setExploreOpen] = useState(false);

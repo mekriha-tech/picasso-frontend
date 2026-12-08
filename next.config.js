@@ -21,6 +21,18 @@ if (process.env.NEXT_PHASE !== "phase-production-server") {
 module.exports = {
   // Inlined at build time; server-side fetches read it (see src/lib/auth-api.js).
   env: { BACKEND_URL: backend.url },
+  // www.canvico.com moves to the bare domain for good (308, path and query kept), so there is one
+  // address and one sign-in cookie. Only that host: Railway's address and localhost are untouched.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.canvico\\.com" }],
+        destination: "https://canvico.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   // Proxy the API through our own origin so the backend's refresh cookie is first-party
   // (SameSite=Lax cookies are not sent on cross-site fetches). Works on any host.
   async rewrites() {

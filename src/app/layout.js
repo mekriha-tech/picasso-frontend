@@ -10,8 +10,8 @@ const siteUrl =
 // The icons and the social image are the files next to this one (icon.png, opengraph-image.png...).
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "Canvico — art auctions and virtual gallery", template: "%s · Canvico" },
-  description: "Collect, bid on and exhibit original work.",
+  title: { default: "Canvico — original art and a virtual gallery", template: "%s · Canvico" },
+  description: "Original art, shown online and in a virtual gallery.",
   applicationName: "Canvico",
   openGraph: { siteName: "Canvico", type: "website" },
   twitter: { card: "summary_large_image" },

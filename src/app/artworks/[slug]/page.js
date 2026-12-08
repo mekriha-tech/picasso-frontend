@@ -13,7 +13,7 @@ import { getArtwork } from "@/lib/catalogue-api";
 import { formatINR } from "@/lib/format";
 import { loginPath } from "@/lib/redirect";
 
-const BADGES = { auction: "Auction", sale: "For sale", display: "On display", sold: "Sold" };
+const BADGES = { auction: "On display", sale: "For sale", display: "On display", sold: "Sold" };
 const pill = "rounded-full px-5 py-2.5 text-sm";
 
 function Detail({ label, value }) {
@@ -189,24 +189,13 @@ export default function ArtworkPage() {
             <Detail label="Category" value={a.category} />
           </dl>
 
-          {/* Bidding, purchase and wishlist are not in the backend yet: gated placeholders. */}
+          {/* Nothing can be bought on the site: say so where a price might suggest otherwise. */}
+          {a.listing_type === "sale" && !unavailable && (
+            <p className="mt-8 text-sm text-muted-foreground">Buying through the site is not available yet.</p>
+          )}
+
+          {/* The wishlist is not in the backend yet: a gated placeholder. */}
           <div className="mt-8 flex flex-wrap gap-3">
-            {a.listing_type === "auction" && !unavailable && (
-              <GatedAction
-                className={`${pill} bg-primary text-primary-foreground`}
-                onAllowed={() => setNote("Bidding is coming soon.")}
-              >
-                Place a bid
-              </GatedAction>
-            )}
-            {a.listing_type === "sale" && !unavailable && (
-              <GatedAction
-                className={`${pill} bg-primary text-primary-foreground`}
-                onAllowed={() => setNote("Purchasing is coming soon.")}
-              >
-                Buy now
-              </GatedAction>
-            )}
             <GatedAction
               className={`${pill} border border-border-strong`}
               onAllowed={() => setNote("Wishlist is coming soon.")}
@@ -230,7 +219,7 @@ export default function ArtworkPage() {
               <Link href={loginPath(pathname)} className="underline">
                 Log in
               </Link>{" "}
-              to bid, buy, save or enter the VR gallery.
+              to enter the VR gallery.
             </p>
           )}
         </div>
