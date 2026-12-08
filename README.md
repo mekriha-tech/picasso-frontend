@@ -32,8 +32,13 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The frontend is hosted on Railway. Netlify production deploys are paused.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set these as service variables on Railway. Both are read at build time, so redeploy after changing them.
+
+- `BACKEND_URL`: the API to talk to (production: `https://picasso-backend-production.up.railway.app`).
+  **Without it a Railway build uses the staging backend.** The build log prints the one chosen:
+  `[picasso] API backend: ...`.
+- `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (optional): shows the Google sign-in button.

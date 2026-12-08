@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ArtImage from "./ArtImage";
+import { unavailableLabel } from "@/lib/availability";
 import { formatINR } from "@/lib/format";
 import { cardImage } from "@/lib/images";
 
@@ -22,7 +23,7 @@ export default function ArtworkCard({ artwork, href }) {
           <p className="text-sm text-muted-foreground">{artwork.artist?.display_name}</p>
         </div>
         <div className="text-right text-xs text-muted-foreground">
-          <p className="uppercase tracking-wide">{BADGES[artwork.badge] ?? artwork.badge}</p>
+          <p className="uppercase tracking-wide">{unavailableLabel(artwork) ?? BADGES[artwork.badge] ?? artwork.badge}</p>
           {price && <p className="mt-0.5 text-sm text-foreground">{price}</p>}
         </div>
       </div>

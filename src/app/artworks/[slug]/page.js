@@ -8,6 +8,7 @@ import ArtworkViewer from "@/components/ArtworkViewer";
 import GatedAction from "@/components/GatedAction";
 import SiteHeader from "@/components/home/SiteHeader";
 import { getAccessToken } from "@/lib/auth-api";
+import { unavailableLabel } from "@/lib/availability";
 import { getArtwork } from "@/lib/catalogue-api";
 import { formatINR } from "@/lib/format";
 import { loginPath } from "@/lib/redirect";
@@ -100,6 +101,7 @@ export default function ArtworkPage() {
     const current = images[shownIndex];
     const photos = images.filter((img) => img.url).map((img) => ({ url: img.url, alt: img.alt_text || a.title }));
     const price = formatINR(a.price ?? a.sold_price);
+    const unavailable = unavailableLabel(a); // "Sold", "Reserved" or null
     const meta = [a.medium, a.year, a.category].filter(Boolean);
     const size =
       a.dimensions ?? (a.width_cm && a.height_cm ? `${a.width_cm} × ${a.height_cm} cm` : null);
@@ -161,7 +163,7 @@ export default function ArtworkPage() {
 
         <div>
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            {a.sold ? "Sold" : (BADGES[a.badge] ?? a.badge)}
+            {unavailable ?? BADGES[a.badge] ?? a.badge}
           </p>
           <h1 className="mt-2 text-3xl font-medium tracking-tight">{a.title}</h1>
           <p className="mt-1 text-muted-foreground">
@@ -189,7 +191,7 @@ export default function ArtworkPage() {
 
           {/* Bidding, purchase and wishlist are not in the backend yet: gated placeholders. */}
           <div className="mt-8 flex flex-wrap gap-3">
-            {a.listing_type === "auction" && (
+            {a.listing_type === "auction" && !unavailable && (
               <GatedAction
                 className={`${pill} bg-primary text-primary-foreground`}
                 onAllowed={() => setNote("Bidding is coming soon.")}
@@ -197,7 +199,7 @@ export default function ArtworkPage() {
                 Place a bid
               </GatedAction>
             )}
-            {a.listing_type === "sale" && !a.sold && (
+            {a.listing_type === "sale" && !unavailable && (
               <GatedAction
                 className={`${pill} bg-primary text-primary-foreground`}
                 onAllowed={() => setNote("Purchasing is coming soon.")}

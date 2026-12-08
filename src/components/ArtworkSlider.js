@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ArtImage from "@/components/ArtImage";
+import { unavailableLabel } from "@/lib/availability";
 
 export const ADVANCE_MS = 6000;
 const SWIPE = 50;
@@ -48,6 +49,7 @@ export default function ArtworkSlider({ works, label }) {
   // Only the current painting and its neighbours are in the page, so the rest are not downloaded.
   const mounted = new Set([index, (index + 1) % count, (index - 1 + count) % count]);
   const current = works[index];
+  const unavailable = unavailableLabel(current);
 
   return (
     <section
@@ -100,6 +102,9 @@ export default function ArtworkSlider({ works, label }) {
         <Link href={`/artworks/${current.slug}`} className="min-w-0 truncate font-medium underline-offset-2 hover:underline">
           {current.title}
         </Link>
+        {unavailable && (
+          <span className="mr-auto shrink-0 rounded bg-brand px-2 py-0.5 text-xs text-brand-foreground">{unavailable}</span>
+        )}
         {many && (
           <p className="shrink-0 text-muted-foreground">
             <span className="sr-only">Painting </span>
