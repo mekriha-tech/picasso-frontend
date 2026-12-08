@@ -142,7 +142,6 @@ describe("full cycle: create draft, add a photo, retitle, publish, unlist", () =
 
     const created = render(<NewArtworkPage />);
     await user.type(screen.getByLabelText(/^Title/), "Dawn");
-    await user.type(screen.getByLabelText("Price (₹)"), "16000");
     await user.click(screen.getByRole("button", { name: "Create draft" }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/studio/artworks/w-1"));
     created.unmount();

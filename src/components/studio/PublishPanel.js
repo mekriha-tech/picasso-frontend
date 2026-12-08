@@ -3,18 +3,30 @@
 import Link from "next/link";
 import { useState } from "react";
 import { StatusBadge } from "@/components/studio/StatusBadge";
-import { STATUS_LABELS, canPublish, canUnlist, publishChecklist } from "@/lib/artwork-status";
+import { STATUS_LABELS, canPublish, canUnlist, hasReview, publishChecklist } from "@/lib/artwork-status";
 import { errorMessage } from "@/lib/errors";
-import { publishMyArtwork, unlistMyArtwork } from "@/lib/studio-api";
+import { publishMyArtwork, submitMyArtwork, unlistMyArtwork, withdrawMyArtwork } from "@/lib/studio-api";
 
-// Publish / unlist, with the publish checklist shown before the artist tries. The server remains
-// the authority: whatever it answers (409 copy) is shown verbatim.
+const solid = "min-h-11 w-full rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:opacity-50";
+const outline = "min-h-11 w-full rounded-full border border-border-strong px-6 text-sm font-semibold disabled:opacity-50";
+
+// Where the work is in its life, and the one step the artist can take next. With review
+// (picasso-backend#59): submit -> in review (withdraw) -> published <-> unlisted. Without it:
+// publish / unlist. The server remains the authority: its 409 copy is shown verbatim.
 export default function PublishPanel({ artwork, imageCount, dirty = false, onChanged }) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState(null);
+  const review = hasReview(artwork);
+  const { status } = artwork;
+
+  const submitting = review && status === "draft";
+  const pending = review && status === "pending_review";
+  const republishing = review && status === "unlisted" && artwork.approved;
+  const unapproved = review && status === "unlisted" && !artwork.approved;
+  const direct = !review && canPublish(status);
+  const needsChecklist = submitting || direct;
   const checklist = publishChecklist(artwork, imageCount);
   const ready = checklist.every((c) => c.done);
-  const publishable = canPublish(artwork.status);
 
   async function run(action, nextStatus) {
     setWorking(true);
@@ -29,19 +41,45 @@ export default function PublishPanel({ artwork, imageCount, dirty = false, onCha
     }
   }
 
+  const step = (label, busy, action, nextStatus, { disabled = false, className = solid } = {}) => (
+    <button
+      type="button"
+      onClick={() => run(action, nextStatus)}
+      disabled={disabled || working}
+      aria-describedby={dirty && disabled ? "publish-hint" : undefined}
+      className={className}
+    >
+      {working ? busy : label}
+    </button>
+  );
+
+  const saveFirst = (verb) =>
+    dirty && (
+      <p id="publish-hint" className="text-sm text-muted-foreground">
+        Save your changes before {verb}.
+      </p>
+    );
+
   return (
     <section aria-labelledby="visibility-title" className="space-y-3 rounded-lg border border-border p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 id="visibility-title" className="text-lg font-medium">
           Visibility
         </h2>
-        <StatusBadge status={artwork.status} />
+        <StatusBadge status={status} />
       </div>
 
-      {publishable && (
+      {submitting && artwork.review_note && (
+        <div className="rounded-md border border-destructive/40 p-3 text-sm">
+          <p className="font-medium">Sent back by Picasso</p>
+          <p className="mt-1 whitespace-pre-line break-words">{artwork.review_note}</p>
+        </div>
+      )}
+
+      {needsChecklist && (
         <>
           <p className="text-sm text-muted-foreground">
-            To publish, this artwork needs:
+            {submitting ? "To be reviewed, this artwork needs:" : "To publish, this artwork needs:"}
           </p>
           <ul aria-label="Publish checklist" className="space-y-1 text-sm">
             {checklist.map((c) => (
@@ -52,20 +90,35 @@ export default function PublishPanel({ artwork, imageCount, dirty = false, onCha
               </li>
             ))}
           </ul>
-          {dirty && <p id="publish-hint" className="text-sm text-muted-foreground">Save your changes before publishing.</p>}
-          <button
-            type="button"
-            onClick={() => run(publishMyArtwork, "published")}
-            disabled={!ready || dirty || working}
-            aria-describedby={dirty ? "publish-hint" : undefined}
-            className="min-h-11 w-full rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-          >
-            {working ? "Publishing…" : "Publish"}
-          </button>
+          {saveFirst(submitting ? "submitting" : "publishing")}
+          {submitting
+            ? step("Submit for review", "Submitting…", submitMyArtwork, "pending_review", { disabled: !ready || dirty })
+            : step("Publish", "Publishing…", publishMyArtwork, "published", { disabled: !ready || dirty })}
         </>
       )}
 
-      {canUnlist(artwork.status) && (
+      {pending && (
+        <>
+          <p className="text-sm text-muted-foreground">
+            Picasso is reviewing this work. It goes live once it is approved. Withdraw it if you need to change something.
+          </p>
+          {step("Withdraw", "Withdrawing…", withdrawMyArtwork, "draft", { className: outline })}
+        </>
+      )}
+
+      {republishing && (
+        <>
+          <p className="text-sm text-muted-foreground">This work is approved and hidden from the gallery.</p>
+          {saveFirst("republishing")}
+          {step("Republish", "Publishing…", publishMyArtwork, "published", { disabled: dirty })}
+        </>
+      )}
+
+      {unapproved && (
+        <p className="text-sm text-muted-foreground">This artwork hasn&apos;t been approved yet. Contact us to publish it.</p>
+      )}
+
+      {canUnlist(status) && (
         <>
           <p className="text-sm text-muted-foreground">
             This artwork is visible in the gallery.{" "}
@@ -75,21 +128,13 @@ export default function PublishPanel({ artwork, imageCount, dirty = false, onCha
               </Link>
             )}
           </p>
-          <button
-            type="button"
-            onClick={() => run(unlistMyArtwork, "unlisted")}
-            disabled={working}
-            className="min-h-11 w-full rounded-full border border-border-strong px-6 text-sm font-semibold disabled:opacity-50"
-          >
-            {working ? "Unlisting…" : "Unlist"}
-          </button>
+          {step("Unlist", "Unlisting…", unlistMyArtwork, "unlisted", { className: outline })}
         </>
       )}
 
-      {!publishable && !canUnlist(artwork.status) && (
+      {!needsChecklist && !pending && !republishing && !unapproved && !canUnlist(status) && (
         <p className="text-sm text-muted-foreground">
-          This artwork is {(STATUS_LABELS[artwork.status] ?? artwork.status).toLowerCase()}, so its visibility can&apos;t be
-          changed here.
+          This artwork is {(STATUS_LABELS[status] ?? status).toLowerCase()}, so its visibility can&apos;t be changed here.
         </p>
       )}
 

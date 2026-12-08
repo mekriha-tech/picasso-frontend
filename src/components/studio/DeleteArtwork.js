@@ -1,19 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { STATUS_LABELS, isLocked } from "@/lib/artwork-status";
+import { hasReview, permissions } from "@/lib/artwork-status";
 import { errorMessage } from "@/lib/errors";
 import { deleteMyArtwork } from "@/lib/studio-api";
 
 const button = "min-h-11 rounded-full border px-6 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50";
 
-// Delete with a confirmation step. Reserved and sold artworks can't be deleted (nor have their
-// price edited): say why up front, and show the API's 409 copy if it disagrees anyway.
+// Delete with a confirmation step. When the work can't be deleted, say why up front, and show the
+// API's 409 copy if it disagrees anyway.
 export default function DeleteArtwork({ artwork, onDeleted }) {
   const [confirming, setConfirming] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState(null);
-  const locked = isLocked(artwork);
+  const { canDelete, deleteWhy } = permissions(artwork);
+  // An approved work offers no Delete button at all.
+  const hidden = !canDelete && hasReview(artwork);
 
   async function remove() {
     setWorking(true);
@@ -33,16 +35,15 @@ export default function DeleteArtwork({ artwork, onDeleted }) {
       <h2 id="delete-title" className="text-lg font-medium">
         Delete artwork
       </h2>
-      {locked ? (
-        <p id="delete-why" className="text-sm text-muted-foreground">
-          This artwork is {artwork.sold ? "sold" : STATUS_LABELS[artwork.status].toLowerCase()}. A buyer is involved, so it can&apos;t be deleted and its
-          price can&apos;t be changed.
-        </p>
-      ) : (
+      {canDelete ? (
         <p className="text-sm text-muted-foreground">It disappears from the gallery and from your studio.</p>
+      ) : (
+        <p id="delete-why" className="text-sm text-muted-foreground">
+          {deleteWhy}
+        </p>
       )}
 
-      {confirming ? (
+      {hidden ? null : confirming ? (
         <div role="alertdialog" aria-labelledby="delete-confirm" className="space-y-3 rounded-md bg-muted p-3">
           <p id="delete-confirm" className="text-sm font-medium">
             Delete “{artwork.title}”? This can&apos;t be undone from the studio.
@@ -60,8 +61,8 @@ export default function DeleteArtwork({ artwork, onDeleted }) {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          disabled={locked}
-          aria-describedby={locked ? "delete-why" : undefined}
+          disabled={!canDelete}
+          aria-describedby={canDelete ? undefined : "delete-why"}
           className={`${button} border-destructive text-destructive`}
         >
           Delete

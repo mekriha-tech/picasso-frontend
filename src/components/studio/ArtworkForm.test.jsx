@@ -24,7 +24,7 @@ const PATCH = "PATCH /api/v1/studio/artworks/w-1";
 afterEach(resetSession);
 
 describe("ArtworkForm", () => {
-  it("creates a draft sending only filled fields, money as a string and year as a number", async () => {
+  it("creates a draft sending only filled fields, year as a number and no price or listing type", async () => {
     loggedIn();
     const api = mockApi({ [POST]: (req) => ({ status: 201, body: { id: "w-9", status: "draft", ...req.body } }) });
     const onSaved = vi.fn();
@@ -32,20 +32,25 @@ describe("ArtworkForm", () => {
     render(<ArtworkForm onSaved={onSaved} />);
     await user.type(screen.getByLabelText(/^Title/), "Dawn");
     await user.type(screen.getByLabelText("Year"), "2025");
-    await user.type(screen.getByLabelText("Price (₹)"), "16000.50");
     await user.click(screen.getByRole("button", { name: "Create draft" }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(api.calls(POST)[0].body).toEqual({ title: "Dawn", year: 2025, listing_type: "sale", price: "16000.50" });
+    expect(api.calls(POST)[0].body).toEqual({ title: "Dawn", year: 2025 });
     expect(onSaved.mock.calls[0][1]).toEqual({ created: true });
   });
 
-  it("does not offer auction, and hides the price for display-only works", async () => {
-    const user = userEvent.setup();
+  it("has no price or listing type inputs, and says who sets them", () => {
     render(<ArtworkForm />);
-    expect(screen.getByRole("option", { name: "For sale" })).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: /auction/i })).not.toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText("Listing type"), "display");
-    expect(screen.queryByLabelText("Price (₹)")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/price/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/listing type/i)).not.toBeInTheDocument();
+    expect(screen.getByText("Picasso decides whether a work is for sale, and sets its price.")).toBeInTheDocument();
+  });
+
+  it("shows an existing listing type and price read-only", () => {
+    render(<ArtworkForm artwork={ARTWORK} />);
+    expect(screen.getByText("For sale")).toBeInTheDocument();
+    expect(screen.getByText("₹ 16,000")).toBeInTheDocument();
+    expect(screen.getByText(/Set by Picasso/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/price/i)).not.toBeInTheDocument();
   });
 
   it("shows client validation inline and focuses the first bad field", async () => {
@@ -54,26 +59,11 @@ describe("ArtworkForm", () => {
     render(<ArtworkForm />);
     await user.type(screen.getByLabelText("Year"), "24");
     await user.type(screen.getByLabelText("Width (cm)"), "wide");
-    await user.type(screen.getByLabelText("Price (₹)"), "16,000");
     await user.click(screen.getByRole("button", { name: "Create draft" }));
     expect(screen.getByLabelText(/^Title/)).toHaveAccessibleDescription(/Give the artwork a title/);
     expect(screen.getByLabelText("Year")).toHaveAccessibleDescription(/four-digit/);
     expect(screen.getByLabelText("Width (cm)")).toHaveAccessibleDescription(/centimetres/);
-    expect(screen.getByLabelText("Price (₹)")).toHaveAccessibleDescription(/plain number/);
     expect(screen.getByLabelText(/^Title/)).toHaveFocus();
-    expect(api.fn).not.toHaveBeenCalled();
-  });
-
-  it("requires a price above zero for works for sale, with the API's copy", async () => {
-    const api = mockApi({});
-    const user = userEvent.setup();
-    render(<ArtworkForm />);
-    await user.type(screen.getByLabelText(/^Title/), "Dawn");
-    await user.click(screen.getByRole("button", { name: "Create draft" }));
-    expect(screen.getByLabelText("Price (₹)")).toHaveAccessibleDescription(/A price is required for items listed for sale/);
-    await user.type(screen.getByLabelText("Price (₹)"), "0.00");
-    await user.click(screen.getByRole("button", { name: "Create draft" }));
-    expect(screen.getByLabelText("Price (₹)")).toHaveAccessibleDescription(/greater than 0/);
     expect(api.fn).not.toHaveBeenCalled();
   });
 
@@ -106,24 +96,21 @@ describe("ArtworkForm", () => {
 
   it("shows string errors such as a 409 verbatim", async () => {
     loggedIn();
-    mockApi({ [PATCH]: { status: 409, body: { detail: "The price of a reserved artwork cannot be changed." } } });
+    mockApi({ [PATCH]: { status: 409, body: { detail: "This artwork has been approved, so only its description can be changed." } } });
     const user = userEvent.setup();
     render(<ArtworkForm artwork={ARTWORK} />);
-    await user.clear(screen.getByLabelText("Price (₹)"));
-    await user.type(screen.getByLabelText("Price (₹)"), "17000");
+    await user.type(screen.getByLabelText("Medium"), "!");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("The price of a reserved artwork cannot be changed.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("has been approved");
   });
 
-  it.each(["reserved", "sold"])("locks title, price and listing type when %s", async (status) => {
+  it.each(["reserved", "sold"])("locks the title when %s on a backend without review", async (status) => {
     loggedIn();
     const api = mockApi({ [PATCH]: (req) => ({ body: { ...ARTWORK, status, ...req.body } }) });
     const user = userEvent.setup();
     render(<ArtworkForm artwork={{ ...ARTWORK, status }} />);
     expect(screen.getByLabelText(/^Title/)).toBeDisabled();
-    expect(screen.getByLabelText("Price (₹)")).toBeDisabled();
-    expect(screen.getByLabelText("Listing type")).toBeDisabled();
-    expect(screen.getByText(/title, price and listing type can no longer be changed/)).toBeInTheDocument();
+    expect(screen.getByText(/its title can no longer be changed/)).toBeInTheDocument();
     await user.type(screen.getByLabelText("Category"), "Landscape");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(api.calls(PATCH)).toHaveLength(1));

@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Field from "@/components/studio/Field";
-import { LISTING_CHOICES, LISTING_LABELS, STATUS_LABELS, isLocked } from "@/lib/artwork-status";
+import { LISTING_LABELS, permissions } from "@/lib/artwork-status";
 import { ApiError } from "@/lib/errors";
+import { formatINR } from "@/lib/format";
 import { createMyArtwork, updateMyArtwork } from "@/lib/studio-api";
 import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
 
-const TEXT_KEYS = ["title", "description", "year", "medium", "dimensions", "width_cm", "height_cm", "category", "price"];
+const TEXT_KEYS = ["title", "description", "year", "medium", "dimensions", "width_cm", "height_cm", "category"];
 
 const blank = () => ({
   title: "",
@@ -18,16 +19,13 @@ const blank = () => ({
   width_cm: "",
   height_cm: "",
   category: "",
-  listing_type: "sale",
-  price: "",
 });
 
-// Form state is all strings. Money and centimetres stay strings end to end (never floats).
+// Form state is all strings. Centimetres stay strings end to end (never floats).
 export function toFormValues(artwork) {
   if (!artwork) return blank();
   const v = blank();
   for (const key of TEXT_KEYS) v[key] = artwork[key] === null || artwork[key] === undefined ? "" : String(artwork[key]);
-  v.listing_type = artwork.listing_type ?? "sale";
   return v;
 }
 
@@ -40,27 +38,47 @@ export function validate(values) {
   for (const key of ["width_cm", "height_cm"]) {
     if (values[key].trim() && !DECIMAL.test(values[key].trim())) errors[key] = "Enter a number in centimetres, for example 60 or 60.5.";
   }
-  if (values.listing_type === "sale") {
-    const price = values.price.trim();
-    if (!price) errors.price = "A price is required for items listed for sale.";
-    else if (!DECIMAL.test(price)) errors.price = "Enter the price in rupees as a plain number, for example 16000 or 16000.50.";
-    else if (/^[0.]+$/.test(price)) errors.price = "Price must be greater than 0.";
-  }
   return errors;
 }
 
-// Create: every filled field. Edit: only what changed, so locked fields on a reserved or sold
-// artwork are never re-sent. Blank text becomes null; `year` becomes an integer.
+// Create: every filled field. Edit: only what changed, so locked fields are never re-sent.
+// Blank text becomes null; `year` becomes an integer. Price and listing type are never sent.
 export function toPayload(values, baseline, { create }) {
   const payload = {};
-  for (const key of [...TEXT_KEYS, "listing_type"]) {
-    if (key === "price" && values.listing_type !== "sale") continue;
+  for (const key of TEXT_KEYS) {
     const value = values[key].trim();
     if (!create && value === baseline[key].trim()) continue;
     if (create && value === "" && key !== "title") continue;
     payload[key] = value === "" ? null : key === "year" ? Number(value) : value;
   }
   return payload;
+}
+
+// What Picasso decided about selling the work, for reading only.
+function Listing({ artwork }) {
+  if (!artwork) {
+    return (
+      <p className="text-sm text-muted-foreground">Picasso decides whether a work is for sale, and sets its price.</p>
+    );
+  }
+  const price = formatINR(artwork.price);
+  return (
+    <div className="rounded-md bg-muted p-3 text-sm">
+      <dl className="flex flex-wrap gap-x-8 gap-y-2">
+        <div>
+          <dt className="text-muted-foreground">Listing type</dt>
+          <dd className="font-medium">{LISTING_LABELS[artwork.listing_type] ?? artwork.listing_type}</dd>
+        </div>
+        {price && (
+          <div>
+            <dt className="text-muted-foreground">Price</dt>
+            <dd className="font-medium">{price}</dd>
+          </div>
+        )}
+      </dl>
+      <p className="mt-2 text-muted-foreground">Set by Picasso. Contact us to change it.</p>
+    </div>
+  );
 }
 
 export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) {
@@ -71,7 +89,9 @@ export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) 
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const locked = isLocked(artwork);
+  const { fields, fieldsWhy } = permissions(artwork);
+  const frozen = fields === "none";
+  const off = (key) => frozen || (fields === "description" && key !== "description") || (fields === "not-title" && key === "title");
   const formRef = useRef(null);
 
   // Move focus to the first field with an error, for keyboard and screen-reader users.
@@ -92,10 +112,7 @@ export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) 
     event.preventDefault();
     const found = validate(values);
     // Locked fields cannot be changed, so they must not block saving the others.
-    if (locked) {
-      delete found.title;
-      delete found.price;
-    }
+    for (const key of Object.keys(found)) if (off(key)) delete found[key];
     if (Object.keys(found).length) {
       setErrors(found);
       setFormError(null);
@@ -130,54 +147,22 @@ export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) 
     }
   }
 
-  const lockNote = locked ? (
-    <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
-      This artwork is {artwork.sold ? "sold" : STATUS_LABELS[artwork.status].toLowerCase()}, so its title, price and listing type can no longer be
-      changed. You can still edit the other details.
-    </p>
-  ) : null;
-
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-5">
-      {lockNote}
-      <Field label="Title" required value={values.title} onChange={set("title")} error={errors.title} disabled={locked} />
-      <Field as="textarea" label="Description" value={values.description} onChange={set("description")} error={errors.description} />
+      {fieldsWhy && <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{fieldsWhy}</p>}
+      <Field label="Title" required value={values.title} onChange={set("title")} error={errors.title} disabled={off("title")} />
+      <Field as="textarea" label="Description" value={values.description} onChange={set("description")} error={errors.description} disabled={off("description")} />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Year" inputMode="numeric" value={values.year} onChange={set("year")} error={errors.year} hint="Needed to publish." />
-        <Field label="Medium" value={values.medium} onChange={set("medium")} error={errors.medium} hint="Needed to publish. For example: oil on canvas." />
+        <Field label="Year" inputMode="numeric" value={values.year} onChange={set("year")} error={errors.year} hint="Required." disabled={off("year")} />
+        <Field label="Medium" value={values.medium} onChange={set("medium")} error={errors.medium} hint="Required. For example: oil on canvas." disabled={off("medium")} />
       </div>
-      <Field label="Dimensions" value={values.dimensions} onChange={set("dimensions")} error={errors.dimensions} hint="As you would write it, for example 60 x 90 cm." />
+      <Field label="Dimensions" value={values.dimensions} onChange={set("dimensions")} error={errors.dimensions} hint="As you would write it, for example 60 x 90 cm." disabled={off("dimensions")} />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Width (cm)" inputMode="decimal" value={values.width_cm} onChange={set("width_cm")} error={errors.width_cm} />
-        <Field label="Height (cm)" inputMode="decimal" value={values.height_cm} onChange={set("height_cm")} error={errors.height_cm} />
+        <Field label="Width (cm)" inputMode="decimal" value={values.width_cm} onChange={set("width_cm")} error={errors.width_cm} disabled={off("width_cm")} />
+        <Field label="Height (cm)" inputMode="decimal" value={values.height_cm} onChange={set("height_cm")} error={errors.height_cm} disabled={off("height_cm")} />
       </div>
-      <Field label="Category" value={values.category} onChange={set("category")} error={errors.category} hint="For example: landscape, portrait, abstract." />
-      <Field
-        as="select"
-        label="Listing type"
-        value={values.listing_type}
-        onChange={set("listing_type")}
-        error={errors.listing_type}
-        disabled={locked}
-        hint="Choose “For sale” to set a price, or “On display” to show it without selling."
-      >
-        {LISTING_CHOICES.map((type) => (
-          <option key={type} value={type}>
-            {LISTING_LABELS[type]}
-          </option>
-        ))}
-      </Field>
-      {values.listing_type === "sale" && (
-        <Field
-          label="Price (₹)"
-          inputMode="decimal"
-          value={values.price}
-          onChange={set("price")}
-          error={errors.price}
-          disabled={locked}
-          hint="In Indian rupees, numbers only."
-        />
-      )}
+      <Field label="Category" value={values.category} onChange={set("category")} error={errors.category} hint="For example: landscape, portrait, abstract." disabled={off("category")} />
+      <Listing artwork={artwork} />
 
       {formError && (
         <p role="alert" className="text-sm text-destructive">
@@ -185,13 +170,15 @@ export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) 
         </p>
       )}
       <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="submit"
-          disabled={saving}
-          className="min-h-12 rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-        >
-          {saving ? "Saving…" : create ? "Create draft" : "Save changes"}
-        </button>
+        {!frozen && (
+          <button
+            type="submit"
+            disabled={saving}
+            className="min-h-12 rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          >
+            {saving ? "Saving…" : create ? "Create draft" : "Save changes"}
+          </button>
+        )}
         {dirty && !saving && <p className="text-sm text-muted-foreground">You have unsaved changes.</p>}
         {saved && !dirty && (
           <p role="status" className="text-sm text-muted-foreground">

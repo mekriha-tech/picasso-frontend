@@ -2,6 +2,7 @@ import { LISTING_LABELS, STATUS_LABELS } from "@/lib/artwork-status";
 
 const TONES = {
   draft: "bg-muted text-muted-foreground",
+  pending_review: "bg-chart-4/20 text-foreground",
   published: "bg-chart-2/15 text-foreground",
   unlisted: "bg-muted text-foreground",
   reserved: "bg-chart-5/20 text-foreground",
