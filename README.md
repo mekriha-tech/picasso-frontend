@@ -36,9 +36,10 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 The frontend is hosted on Railway. Netlify production deploys are paused.
 
-Set these as service variables on Railway. Both are read at build time, so redeploy after changing them.
+Set these as service variables on Railway. All are read at build time, so redeploy after changing them.
 
 - `BACKEND_URL`: the API to talk to (production: `https://picasso-backend-production.up.railway.app`).
   **Without it a Railway build uses the staging backend.** The build log prints the one chosen:
   `[picasso] API backend: ...`.
 - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (optional): shows the Google sign-in button.
+- `NEXT_PUBLIC_CONTACT_EMAIL`: the address on `/privacy` and `/terms`. Set it before publishing Google sign-in.

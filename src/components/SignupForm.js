@@ -5,6 +5,7 @@ import Logo from "@/components/Logo";
 import { useRouter, useSearchParams  } from "next/navigation";
 import { useId, useState } from "react";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import ConsentNote from "@/components/legal/ConsentNote";
 import { register, setAccessToken } from "@/lib/auth-api";
 import { PASSWORD_RULES_TEXT, passwordProblem } from "@/lib/password";
 import { postLoginPath } from "@/lib/redirect";
@@ -182,6 +183,8 @@ export function SignupForm() {
             </form>
 
             <GoogleSignInButton className="mt-4" text="signup_with" />
+
+            <ConsentNote className="mt-4" />
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
               Already have an account?{" "}

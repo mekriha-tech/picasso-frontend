@@ -62,3 +62,17 @@ describe("login redirects", () => {
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/home"));
   });
 });
+
+describe("sign-in options", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("offers no Apple or Facebook button, and links the terms and privacy policy", () => {
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "");
+    render(<LoginPage />);
+    expect(screen.queryByRole("button", { name: /apple|facebook/i })).not.toBeInTheDocument();
+    expect(screen.queryByText("Or continue with")).not.toBeInTheDocument();
+    expect(screen.getByText(/By continuing you agree/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+    expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
+  });
+});
