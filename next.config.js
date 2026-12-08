@@ -2,7 +2,8 @@ const PRODUCTION_BACKEND = "https://picasso-backend-production.up.railway.app";
 const STAGING_BACKEND = "https://picasso-backend-staging.up.railway.app";
 
 // Which backend this build talks to. Production is never the silent default:
-//   1. BACKEND_URL, if set (local .env.local, or Netlify per-context env in netlify.toml / UI)
+//   1. BACKEND_URL, if set (local .env.local; the Railway service variable on the live site;
+//      per-context env in netlify.toml)
 //   2. the Netlify production deploy (CONTEXT=production) -> production backend
 //   3. anything else (local dev, branch deploys, deploy previews) -> staging
 function resolveBackend() {

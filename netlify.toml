@@ -1,3 +1,4 @@
+# The live site is hosted on Railway; Netlify production deploys are paused. Kept in case they resume.
 # Which backend each Netlify deploy talks to (read by next.config.js).
 # Production deploys use the production backend; everything else uses staging.
 # If BACKEND_URL is also set in the Netlify UI, check which one wins for your site.

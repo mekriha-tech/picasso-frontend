@@ -5,10 +5,11 @@ import { useState } from "react";
 import ArtImage from "@/components/ArtImage";
 import Avatar from "@/components/Avatar";
 import GatedAction from "@/components/GatedAction";
+import { unavailableLabel } from "@/lib/availability";
 import { formatINR } from "@/lib/format";
 import { cardImage } from "@/lib/images";
 
-const TAGS = { sale: "Sale", auction: "Bidding", display: "Showcase", sold: "Sold" };
+const TAGS = { sale: "Sale", auction: "Bidding", display: "Showcase" };
 
 export function Section({ title, action, children }) {
   return (
@@ -54,7 +55,7 @@ export function Rail({ children, label }) {
 
 export function RailCard({ artwork }) {
   const price = formatINR(artwork.price ?? artwork.sold_price);
-  const tag = artwork.sold ? TAGS.sold : (TAGS[artwork.listing_type] ?? artwork.badge);
+  const tag = unavailableLabel(artwork) ?? TAGS[artwork.listing_type] ?? artwork.badge;
   const [note, setNote] = useState(false);
   return (
     <article className="w-56 shrink-0 snap-start md:w-60">
