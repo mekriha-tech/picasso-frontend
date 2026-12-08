@@ -57,7 +57,7 @@ export default async function LandingPage() {
           </div>
         </section>
 
-        <VrPreview cta={<GatedAction className={btn}>Enter the gallery</GatedAction>} />
+        <VrPreview works={items} cta={<GatedAction className={btn}>Enter the gallery</GatedAction>} />
         <footer className="flex flex-col items-center gap-3 border-t border-border py-8 text-xs text-muted-foreground">
           <Logo className="h-10" sizes="94px" />
           <p>© Canvico</p>

@@ -156,9 +156,22 @@
     color: var(--color-foreground);
   }
 }
-@keyframes vr-drift {
-  from { transform: translateX(0); }
-  to { transform: translateX(-35%); }
+/* The gallery wall (GalleryWall.js): two identical halves sliding by one half. */
+@keyframes wall-drift {
+  to { transform: translateX(-50%); }
 }
-.vr-drift { animation: vr-drift 14s ease-in-out infinite alternate; width: 200%; }
-@media (prefers-reduced-motion: reduce) { .vr-drift { animation: none; } }
+.wall { mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent); }
+.wall-track {
+  display: flex;
+  width: max-content;
+  animation: wall-drift var(--wall-duration) linear infinite;
+}
+.wall:hover .wall-track,
+.wall:focus-within .wall-track,
+.wall[data-paused="true"] .wall-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .wall { overflow-x: auto; }
+  .wall-track { animation: none; }
+  .wall-copy,
+  .wall-pause { display: none; }
+}

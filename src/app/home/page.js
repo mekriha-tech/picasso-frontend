@@ -5,19 +5,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import GatedAction from "@/components/GatedAction";
 import Logo from "@/components/Logo";
+import GalleryWall from "@/components/home/GalleryWall";
 import HomeHeader from "@/components/home/HomeHeader";
 import { ArtistTile, ComingSoon, HomeFooter, Rail, RailCard, Section, Tabs } from "@/components/home/Rails";
 import { clearAccessToken, getMe, initSession, logout } from "@/lib/auth-api";
 import { getFeatured, listArtists, listArtworks } from "@/lib/catalogue-api";
 import { loginPath } from "@/lib/redirect";
 
-const pill = "rounded-full px-5 py-2 text-sm";
+const pill = "rounded-full px-4 py-2 text-sm sm:px-5";
 
 export default function HomePage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [featured, setFeatured] = useState(null);
   const [artworks, setArtworks] = useState([]);
+  const [wall, setWall] = useState([]); // the hero paintings: unaffected by search
   const [artists, setArtists] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [query, setQuery] = useState("");
@@ -46,6 +48,7 @@ export default function HomePage() {
         setUser(me);
         setFeatured(feat);
         setArtworks(list.items);
+        setWall([...(feat.sale ?? []), ...(feat.auction ?? []), ...(feat.display ?? []), ...list.items]);
         setNextCursor(list.next_cursor);
         setArtists(artistList.items);
       } catch (err) {
@@ -114,53 +117,41 @@ export default function HomePage() {
         </p>
       )}
 
-      <section>
-        <div className="mx-auto max-w-7xl px-6 pb-2 pt-10 md:pt-14">
-          <h1>
-            <Logo className="h-28 md:h-44" sizes="(min-width: 768px) 411px, 261px" />
-          </h1>
-          <p className="mt-4 text-xl text-brand md:text-2xl">Where Art Finds Its Audience</p>
-          {/* The one dark panel on the site: the VR gallery. */}
-          <div className="mt-8 flex flex-col gap-5 rounded-xl bg-neutral-950 p-5 text-white md:flex-row md:items-center">
-            <div className="md:w-72">
-              <p className="font-medium">VR Gallery</p>
-              <p className="mt-1 text-xs text-white/80">
-                Join here to be part of the exhibition &amp; showcase your art.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
+      {/* Logo beside the VR gallery (the one dark panel on the site), on the page's content grid. */}
+      <section className="mx-auto grid max-w-7xl items-center gap-6 px-6 pt-6 lg:grid-cols-3 lg:gap-8 lg:pt-8">
+        <h1 className="flex justify-center">
+          <Logo className="h-24 sm:h-28 lg:h-auto lg:w-7/8" sizes="(min-width: 1024px) 340px, 262px" />
+        </h1>
+        <div className="min-w-0 rounded-2xl bg-neutral-950 p-4 text-white sm:p-5 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div>
+              <h2 className="text-lg font-medium">VR Gallery</h2>
+              <p className="text-sm text-white/75">Join the exhibition &amp; showcase your art.</p>
+            </div>
+            <div className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:flex sm:w-auto">
+              <GatedAction
+                className={`${pill} whitespace-nowrap bg-white font-medium text-brand`}
+                onAllowed={() => router.push("/gallery")}
+              >
+                Enter the gallery
+              </GatedAction>
+              {isArtist && (
                 <GatedAction
-                  className={`${pill} bg-white font-medium text-brand`}
-                  onAllowed={() => router.push("/gallery")}
+                  className={`${pill} whitespace-nowrap border border-white/70`}
+                  onAllowed={() => setHeroNote("Artwork submission is coming soon.")}
                 >
-                  Enter the gallery
+                  Submit Artwork
                 </GatedAction>
-                {isArtist && (
-                  <GatedAction
-                    className={`${pill} border border-white/70`}
-                    onAllowed={() => setHeroNote("Artwork submission is coming soon.")}
-                  >
-                    Submit Artwork
-                  </GatedAction>
-                )}
-              </div>
-              {heroNote && (
-                <p role="status" className="mt-2 text-xs text-white/80">
-                  {heroNote}
-                </p>
               )}
             </div>
-            {/* PLACEHOLDER preview strip until a real VR clip/provider is connected. */}
-            <div
-              role="img"
-              aria-label="Preview of the virtual gallery"
-              className="relative h-28 overflow-hidden rounded-lg bg-white/10 md:h-32 md:flex-1"
-            >
-              <div className="vr-drift absolute inset-0 flex gap-4 p-3">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="h-full w-1/5 shrink-0 rounded bg-white/25" />
-                ))}
-              </div>
-            </div>
+          </div>
+          {heroNote && (
+            <p role="status" className="mt-2 text-xs text-white/80">
+              {heroNote}
+            </p>
+          )}
+          <div className="mt-4">
+            <GalleryWall works={wall} />
           </div>
         </div>
       </section>
