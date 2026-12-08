@@ -108,6 +108,9 @@ export default function MyArtworksPage() {
                   <StatusBadge status={a.status} />
                   <ListingBadge type={a.listing_type} />
                 </p>
+                {a.status === "draft" && a.review_note && (
+                  <p className="mt-1 text-sm text-destructive">Sent back — open to read the note</p>
+                )}
               </Link>
             </li>
           ))}

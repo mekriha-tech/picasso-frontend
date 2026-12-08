@@ -40,9 +40,8 @@ export const ARTWORK_FIELDS = [
   "width_cm",
   "height_cm",
   "category",
-  "listing_type",
-  "price",
 ];
+// `price` and `listing_type` are set by Picasso: the studio only reads them.
 
 const artworkPath = (id) => `/api/v1/studio/artworks/${encodeURIComponent(id)}`;
 
@@ -71,6 +70,10 @@ export const createMyArtwork = (values) =>
 export const updateMyArtwork = (id, values) => authedRequest(artworkPath(id), { method: "PATCH", body: pick(values) });
 
 export const publishMyArtwork = (id) => authedRequest(`${artworkPath(id)}/publish`, { method: "POST" });
+
+export const submitMyArtwork = (id) => authedRequest(`${artworkPath(id)}/submit`, { method: "POST" });
+
+export const withdrawMyArtwork = (id) => authedRequest(`${artworkPath(id)}/withdraw`, { method: "POST" });
 
 export const unlistMyArtwork = (id) => authedRequest(`${artworkPath(id)}/unlist`, { method: "POST" });
 

@@ -14,7 +14,7 @@ const smallButton =
 // Photos of one artwork: multi-file upload (picker or drag and drop) with per-file progress and
 // the API's own error copy, reorder, set primary, delete. Each file is its own request, so one
 // failure never blocks the rest. `images` is owned by the parent; onChange takes an updater.
-export default function ImageManager({ artworkId, title, images, onChange }) {
+export default function ImageManager({ artworkId, title, images, onChange, lockedReason = null }) {
   const inputRef = useRef(null);
   const nextKey = useRef(0);
   const [queue, setQueue] = useState([]); // { key, file, name, status: waiting|uploading|error, progress, error }
@@ -140,6 +140,9 @@ export default function ImageManager({ artworkId, title, images, onChange }) {
         <p className="text-sm text-muted-foreground">{IMAGE_LIMITS_TEXT} The main photo is shown in the gallery.</p>
       </div>
 
+      {lockedReason && <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{lockedReason}</p>}
+
+      {!lockedReason && (
       <div
         data-testid="dropzone"
         onDragOver={(e) => {
@@ -178,6 +181,7 @@ export default function ImageManager({ artworkId, title, images, onChange }) {
           }}
         />
       </div>
+      )}
 
       <p aria-live="polite" className="sr-only">
         {announcement}
@@ -253,6 +257,7 @@ export default function ImageManager({ artworkId, title, images, onChange }) {
                   />
                 </div>
                 {image.is_primary && <p className="mt-2 text-xs font-semibold">Main photo</p>}
+                {!lockedReason && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button type="button" className={smallButton} disabled={busy || index === 0} onClick={() => move(index, -1)} aria-label={`Move photo ${n} earlier`}>
                     ↑
@@ -281,6 +286,7 @@ export default function ImageManager({ artworkId, title, images, onChange }) {
                     </button>
                   )}
                 </div>
+                )}
               </li>
             );
           })}

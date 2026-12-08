@@ -7,7 +7,7 @@ import ArtworkForm from "@/components/studio/ArtworkForm";
 import DeleteArtwork from "@/components/studio/DeleteArtwork";
 import ImageManager from "@/components/studio/ImageManager";
 import PublishPanel from "@/components/studio/PublishPanel";
-import { isRemoved } from "@/lib/artwork-status";
+import { isRemoved, permissions } from "@/lib/artwork-status";
 import { errorMessage } from "@/lib/errors";
 import { getMyArtwork, listMyImages } from "@/lib/studio-api";
 
@@ -93,7 +93,13 @@ function EditArtwork({ id }) {
       </div>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="space-y-8 rounded-2xl bg-card p-5 sm:p-8">
-          <ImageManager artworkId={artwork.id} title={artwork.title} images={images} onChange={setImages} />
+          <ImageManager
+            artworkId={artwork.id}
+            title={artwork.title}
+            images={images}
+            onChange={setImages}
+            lockedReason={permissions(artwork).photosWhy}
+          />
           <hr className="border-border" />
           <section aria-labelledby="details-title" className="space-y-4">
             <h2 id="details-title" className="text-lg font-medium">

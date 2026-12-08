@@ -13,7 +13,7 @@ export default function NewArtworkPage() {
       </Link>
       <div>
         <h1 className="text-2xl font-medium tracking-tight">New artwork</h1>
-        <p className="mt-1 text-muted-foreground">Save a draft first, then add photos and publish.</p>
+        <p className="mt-1 text-muted-foreground">Save a draft first, then add photos.</p>
       </div>
       <ArtworkForm onSaved={(a) => router.push(`/studio/artworks/${a.id}`)} />
     </div>

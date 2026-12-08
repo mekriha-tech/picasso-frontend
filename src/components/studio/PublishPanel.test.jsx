@@ -88,7 +88,7 @@ describe("DeleteArtwork", () => {
     render(<DeleteArtwork artwork={{ ...complete, status }} />);
     const button = screen.getByRole("button", { name: "Delete" });
     expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleDescription(/can.t be deleted and its price can.t be changed/);
+    expect(button).toHaveAccessibleDescription(/can.t be deleted/);
   });
 
   it("shows the 409 copy from the API", async () => {
