@@ -43,6 +43,22 @@ describe("StudioShell gate", () => {
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
 
+  // jsdom has no media queries: a responsive "hidden" class is what removed this link on phones.
+  it.each(["/studio", "/studio/profile", "/studio/artworks", "/studio/artworks/new", "/studio/artworks/a-1"])(
+    "offers the way back to the site and sign out at every width on %s",
+    async (path) => {
+      nav.pathname = path;
+      loggedIn();
+      mockApi({ [ME]: { body: ARTIST_ME } });
+      renderShell();
+      const back = await screen.findByRole("link", { name: "View site" });
+      expect(back).toHaveAttribute("href", "/home");
+      for (const control of [back, screen.getByRole("button", { name: "Sign out" })]) {
+        for (let el = control; el; el = el.parentElement) expect(el).not.toHaveClass("hidden");
+      }
+    },
+  );
+
   it("keeps a buyer out with a friendly message", async () => {
     loggedIn();
     mockApi({ [ME]: { body: BUYER_ME } });
