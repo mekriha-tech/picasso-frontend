@@ -39,13 +39,15 @@ export function Tabs({ tabs, active }) {
 }
 
 // Horizontal scroller, as in the design. Scrolls with touch, trackpad or keyboard.
+// `relative` keeps the cards' screen-reader-only labels (position: absolute) inside the scroller:
+// without it they widen the whole page on a phone.
 export function Rail({ children, label }) {
   return (
     <div
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="flex snap-x gap-6 overflow-x-auto pb-4"
+      className="relative flex snap-x gap-6 overflow-x-auto pb-4"
     >
       {children}
     </div>
