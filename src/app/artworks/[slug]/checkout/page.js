@@ -35,7 +35,9 @@ export default function CheckoutPage() {
         if (!user) return router.replace(loginPath(pathname));
         const artwork = await getArtwork(slug);
         if (!live) return;
-        const buyable = artwork.listing_type === "sale" && !unavailableLabel(artwork) && artwork.price;
+        // Reserved by this buyer (an open order) is theirs to complete.
+        const mine = artwork.reserved_by_me === true;
+        const buyable = artwork.listing_type === "sale" && (mine || !unavailableLabel(artwork)) && artwork.price;
         setState(buyable ? { step: "ready", artwork, user } : { step: "unavailable", artwork });
       } catch (err) {
         if (live) setState({ step: err?.status === 404 ? "notfound" : "error" });

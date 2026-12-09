@@ -34,3 +34,4 @@ export const orderAmount = (order) => formatINR(order?.amount);
 
 // The API may answer a bare list or { items }.
 export const itemsOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
+export const cursorOf = (page) => (Array.isArray(page) ? null : (page?.next_cursor ?? null));

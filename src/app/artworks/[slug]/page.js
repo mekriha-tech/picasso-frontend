@@ -190,7 +190,7 @@ export default function ArtworkPage() {
           </dl>
 
           {/* Buying: logged-out visitors log in first and come back to the checkout. */}
-          {a.listing_type === "sale" && !unavailable && (
+          {a.listing_type === "sale" && (!unavailable || a.reserved_by_me) && (
             <div className="mt-8">
               <button
                 type="button"
@@ -201,15 +201,19 @@ export default function ArtworkPage() {
                 }}
                 className="h-14 w-full rounded-full bg-primary text-base font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
-                Buy now
+                {a.reserved_by_me ? "Complete your payment" : "Buy now"}
               </button>
-              <p className="mt-2 text-sm text-muted-foreground">Shipping within India included.</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {a.reserved_by_me
+                  ? "This artwork is held for you while your payment window is open."
+                  : "Shipping within India included."}
+              </p>
             </div>
           )}
           {a.listing_type === "sale" && unavailable === "Sold" && (
             <p className="mt-8 text-muted-foreground">This artwork has been sold.</p>
           )}
-          {a.listing_type === "sale" && unavailable === "Reserved" && (
+          {a.listing_type === "sale" && unavailable === "Reserved" && !a.reserved_by_me && (
             <div className="mt-8 rounded-lg border border-border p-4 text-sm">
               <p className="text-muted-foreground">
                 Someone is buying this artwork right now. If they don’t complete the payment it becomes available

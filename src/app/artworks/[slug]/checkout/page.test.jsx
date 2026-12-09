@@ -50,6 +50,13 @@ describe("/artworks/[slug]/checkout", () => {
     expect(screen.queryByLabelText("Full name")).not.toBeInTheDocument();
   });
 
+  it("lets the buyer who holds the reservation continue (reserved_by_me)", async () => {
+    loggedIn();
+    mockApi({ "GET /api/v1/auth/me": { body: BUYER_ME }, [ART]: { body: { ...WORK, status: "reserved", reserved_by_me: true, pending_order_id: "o-1" } } });
+    render(<CheckoutPage />);
+    expect(await screen.findByRole("heading", { name: "Checkout" })).toBeInTheDocument();
+  });
+
   it("explains a reserved artwork and points to My orders", async () => {
     loggedIn();
     mockApi({ "GET /api/v1/auth/me": { body: BUYER_ME }, [ART]: { body: { ...WORK, status: "reserved" } } });

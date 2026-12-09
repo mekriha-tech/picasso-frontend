@@ -5,28 +5,26 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import SiteHeader from "@/components/home/SiteHeader";
 import OrderRow from "@/components/orders/OrderRow";
+import useOrderList, { LoadMore } from "@/components/orders/useOrderList";
 import { loadCurrentUser } from "@/lib/auth-api";
-import { errorMessage } from "@/lib/errors";
-import { itemsOf } from "@/lib/orders";
 import { listMyOrders } from "@/lib/orders-api";
 import { loginPath } from "@/lib/redirect";
 
 // The buyer's own orders, newest first as the API returns them.
 export default function OrdersPage() {
   const router = useRouter();
-  const [state, setState] = useState({ step: "loading" }); // loading | ok | error
+  const [known, setKnown] = useState(false);
+  const list = useOrderList(listMyOrders, known);
 
   useEffect(() => {
     let live = true;
-    (async () => {
-      try {
-        if (!(await loadCurrentUser())) return router.replace(loginPath("/orders"));
-        const page = await listMyOrders();
-        if (live) setState({ step: "ok", orders: itemsOf(page) });
-      } catch (err) {
-        if (live) setState({ step: "error", message: errorMessage(err) });
-      }
-    })();
+    loadCurrentUser()
+      .then((user) => {
+        if (!live) return;
+        if (user) setKnown(true);
+        else router.replace(loginPath("/orders"));
+      })
+      .catch(() => live && setKnown(true)); // can't tell: let the API answer
     return () => {
       live = false;
     };
@@ -43,18 +41,18 @@ export default function OrdersPage() {
       />
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">My orders</h1>
-        {state.step === "loading" && (
+        {list.step === "loading" && (
           <p role="status" className="mt-6 text-muted-foreground">
             Loading…
           </p>
         )}
-        {state.step === "error" && (
+        {list.step === "error" && (
           <p role="alert" className="mt-6 text-destructive">
-            {state.message}
+            {list.message}
           </p>
         )}
-        {state.step === "ok" &&
-          (state.orders.length === 0 ? (
+        {list.step === "ok" &&
+          (list.orders.length === 0 ? (
             <p className="mt-6 text-muted-foreground">
               You haven’t bought anything yet.{" "}
               <Link href="/home" className="underline">
@@ -63,13 +61,16 @@ export default function OrdersPage() {
               .
             </p>
           ) : (
-            <ul className="mt-6 space-y-2 rounded-2xl bg-card p-3">
-              {state.orders.map((order) => (
-                <li key={order.id}>
-                  <OrderRow order={order} href={`/orders/${encodeURIComponent(order.id)}`} />
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="mt-6 space-y-2 rounded-2xl bg-card p-3">
+                {list.orders.map((order) => (
+                  <li key={order.id}>
+                    <OrderRow order={order} href={`/orders/${encodeURIComponent(order.id)}`} />
+                  </li>
+                ))}
+              </ul>
+              <LoadMore list={list} />
+            </>
           ))}
       </main>
     </div>

@@ -62,6 +62,16 @@ describe("Buy now", () => {
     expect(nav.router.push).toHaveBeenCalledWith("/artworks/blue/checkout");
   });
 
+  it("shows the buyer with an open payment window Complete your payment, not Reserved", async () => {
+    loggedIn();
+    mockApi({ "GET /api/v1/artworks/blue": { body: { ...SALE, status: "reserved", reserved_by_me: true, pending_order_id: "o-1" } } });
+    const user = userEvent.setup();
+    render(<ArtworkPage />);
+    await user.click(await screen.findByRole("button", { name: "Complete your payment" }));
+    expect(nav.router.push).toHaveBeenCalledWith("/artworks/blue/checkout");
+    expect(screen.queryByText(/please try again later/)).not.toBeInTheDocument();
+  });
+
   it("shows a reserved work as Reserved with a try-later message and no Buy now", async () => {
     mockApi({ "GET /api/v1/artworks/blue": { body: { ...SALE, status: "reserved" } } });
     render(<ArtworkPage />);

@@ -18,6 +18,7 @@ export default function OrderRow({ order, href }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="break-words font-medium leading-snug">{art.title ?? "Artwork"}</p>
+        {order.order_number && <p className="text-xs text-muted-foreground">{order.order_number}</p>}
         <p className="text-sm text-muted-foreground">
           {[orderAmount(order), orderDate(order.created_at)].filter(Boolean).join(" · ")}
         </p>

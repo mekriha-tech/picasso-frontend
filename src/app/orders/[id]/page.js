@@ -118,6 +118,7 @@ export default function OrderPage() {
               </div>
 
               <dl className="mt-4">
+                <Row label="Order number">{order.order_number}</Row>
                 <Row label="Status">
                   <strong>{orderStatusLabel(order.status)}</strong>
                 </Row>

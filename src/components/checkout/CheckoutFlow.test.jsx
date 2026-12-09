@@ -16,9 +16,10 @@ const ARTWORK = {
   id: "w-1", slug: "blue", title: "Blue", listing_type: "sale", price: "16000.00",
   primary_image_url: "https://cdn.example/b.webp", artist: { slug: "e", display_name: "Elena" },
 };
+const PAID = { order: { id: "o-1", status: "paid" }, state: "paid" };
 const DUE = () => new Date(Date.now() + 30 * 60 * 1000).toISOString();
 const placed = (over = {}) => ({
-  order: { id: "o-1", status: "pending", amount: "16000.00", payment_due_at: DUE(), ...over },
+  order: { id: "o-1", status: "pending_payment", amount: "16000.00", payment_due_at: DUE(), ...over },
   razorpay: { key_id: "rzp_test_key", order_id: "order_X", amount: 1600000, currency: "INR" },
 });
 
@@ -53,10 +54,10 @@ async function fillForm(user, over = {}) {
 const agree = (user) => user.click(screen.getByRole("checkbox"));
 const pay = (user) => user.click(screen.getByRole("button", { name: /^Pay/ }));
 
-function start(routes) {
+function start(routes, artwork = ARTWORK) {
   loggedIn();
   const api = mockApi(routes);
-  render(<CheckoutFlow artwork={ARTWORK} user={USER} />);
+  render(<CheckoutFlow artwork={artwork} user={USER} pollMs={5} />);
   return api;
 }
 
@@ -105,7 +106,7 @@ describe("checkout page", () => {
   });
 
   it("creates the order, opens Razorpay with the server's values and prefill, and confirms the payment", async () => {
-    const api = start({ [PURCHASE]: { body: placed() }, [PAY]: { body: { id: "o-1", status: "paid" } } });
+    const api = start({ [PURCHASE]: { body: placed() }, [PAY]: { body: PAID } });
     const user = userEvent.setup();
     await fillForm(user, { line2: "Koregaon Park" });
     await agree(user);
@@ -141,7 +142,9 @@ describe("checkout page", () => {
 
   it.each([
     [409, "This artwork is no longer available"],
-    [403, "Artists cannot buy their own work."],
+    [503, "Payments are temporarily unavailable. Please try again in a moment."],
+    [403, "You can't buy your own artwork"],
+    [502, "The payment could not be started. Please try again."],
     [503, "Payments are not available yet"],
   ])("shows the backend's %s text verbatim and opens no payment window", async (status, detail) => {
     start({ [PURCHASE]: { status, body: { detail } } });
@@ -198,7 +201,7 @@ describe("checkout page", () => {
   it("if Razorpay succeeds but confirming fails, says not to pay again and retries with the same receipt", async () => {
     const api = start({
       [PURCHASE]: { body: placed() },
-      [PAY]: [{ status: 503, body: { detail: "Try again shortly" } }, { body: { id: "o-1", status: "paid" } }],
+      [PAY]: [{ status: 503, body: { detail: "Try again shortly" } }, { body: PAID }],
       "POST /api/v1/auth/refresh": { status: 401, body: {} },
     });
     const user = userEvent.setup();
@@ -220,7 +223,7 @@ describe("checkout page", () => {
 
   it("never writes payment details to the console", async () => {
     const spies = ["log", "info", "warn", "error", "debug"].map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
-    start({ [PURCHASE]: { body: placed() }, [PAY]: { body: { id: "o-1", status: "paid" } } });
+    start({ [PURCHASE]: { body: placed() }, [PAY]: { body: PAID } });
     const user = userEvent.setup();
     await fillForm(user);
     await agree(user);
@@ -231,5 +234,71 @@ describe("checkout page", () => {
     const logged = JSON.stringify(spies.flatMap((s) => s.mock.calls));
     expect(logged).not.toMatch(/pay_SECRET|sig_SECRET/);
     spies.forEach((s) => s.mockRestore());
+  });
+
+  it("passes razorpay.amount (integer paise) to Checkout untouched", async () => {
+    start({ [PURCHASE]: { body: placed() }, [PAY]: { body: PAID } });
+    const user = userEvent.setup();
+    await fillForm(user);
+    await agree(user);
+    await pay(user);
+    await waitFor(() => expect(rzp.open).toHaveBeenCalled());
+    expect(rzp.options.amount).toBe(1600000);
+    expect(Number.isInteger(rzp.options.amount)).toBe(true);
+  });
+
+  it("on 202 (authorized, not captured) says the payment is being confirmed and polls the order", async () => {
+    const api = start({
+      [PURCHASE]: { body: placed() },
+      [PAY]: { status: 202, body: { order: { id: "o-1", status: "pending_payment" }, state: "pending" } },
+      "GET /api/v1/me/orders/o-1": [{ body: { id: "o-1", status: "pending_payment" } }, { body: { id: "o-1", status: "paid" } }],
+    });
+    const user = userEvent.setup();
+    await fillForm(user);
+    await agree(user);
+    await pay(user);
+    await waitFor(() => expect(rzp.open).toHaveBeenCalled());
+    await act(async () => rzp.options.handler({ razorpay_payment_id: "p", razorpay_order_id: "order_X", razorpay_signature: "s" }));
+    expect(await screen.findByText(/Payment is being confirmed/)).toBeInTheDocument();
+    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith("/orders/o-1?placed=1"));
+    expect(api.calls("GET /api/v1/me/orders/o-1")).toHaveLength(2);
+    expect(api.calls(PAY)).toHaveLength(1);
+  });
+
+  it("still lands on the order page if the capture is slow, which says it is confirming", async () => {
+    const api = start({
+      [PURCHASE]: { body: placed() },
+      [PAY]: { status: 202, body: { order: { id: "o-1", status: "pending_payment" }, state: "pending" } },
+      "GET /api/v1/me/orders/o-1": { body: { id: "o-1", status: "pending_payment" } },
+    });
+    const user = userEvent.setup();
+    await fillForm(user);
+    await agree(user);
+    await pay(user);
+    await waitFor(() => expect(rzp.open).toHaveBeenCalled());
+    await act(async () => rzp.options.handler({ razorpay_payment_id: "p", razorpay_order_id: "order_X", razorpay_signature: "s" }));
+    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith("/orders/o-1?placed=1"), { timeout: 2000 });
+    expect(api.calls("GET /api/v1/me/orders/o-1")).toHaveLength(5);
+  });
+
+  it.each([
+    [400, "Payment verification failed"],
+    [409, "Your payment was received, but this order had expired and the artwork is no longer available. We will refund you."],
+  ])("a %s from /pay is shown verbatim, with no pointless retry and a way to contact us", async (status, detail) => {
+    start({ [PURCHASE]: { body: placed() }, [PAY]: { status, body: { detail } } });
+    const user = userEvent.setup();
+    await fillForm(user);
+    await agree(user);
+    await pay(user);
+    await waitFor(() => expect(rzp.open).toHaveBeenCalled());
+    await act(async () => rzp.options.handler({ razorpay_payment_id: "p", razorpay_order_id: "order_X", razorpay_signature: "s" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(detail);
+    expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute("href", "/contact");
+  });
+
+  it("tells a buyer with an open order that it is theirs to complete", () => {
+    start({}, { ...ARTWORK, status: "reserved", reserved_by_me: true, pending_order_id: "o-1" });
+    expect(screen.getByText(/unfinished order for this artwork/)).toBeInTheDocument();
   });
 });

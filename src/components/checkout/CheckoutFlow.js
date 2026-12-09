@@ -7,7 +7,8 @@ import ArtImage from "@/components/ArtImage";
 import { ApiError, errorMessage } from "@/lib/errors";
 import { formatINR } from "@/lib/format";
 import { STATES, cleanPhone, isPincode } from "@/lib/india";
-import { payOrder, purchaseArtwork } from "@/lib/orders-api";
+import { isAwaitingPayment } from "@/lib/orders";
+import { getMyOrder, payOrder, purchaseArtwork } from "@/lib/orders-api";
 import { loadRazorpay } from "@/lib/razorpay";
 
 const BRAND = "#6b0f2a"; // Canvico maroon
@@ -49,7 +50,8 @@ function timeLeft(due, now) {
 // The buying page for one artwork: order summary, delivery details, the policies checkbox, then
 // Razorpay Checkout. Card details are entered in Razorpay's window only; nothing about the payment
 // is logged here, and the ids Razorpay returns live in memory just long enough to confirm the order.
-export default function CheckoutFlow({ artwork, user }) {
+// `pollMs` is how often a payment that is authorized but not yet captured is re-checked (5 times).
+export default function CheckoutFlow({ artwork, user, pollMs = 3000 }) {
   const router = useRouter();
   const [values, setValues] = useState({
     name: user.full_name ?? "",
@@ -68,6 +70,8 @@ export default function CheckoutFlow({ artwork, user }) {
   const [placed, setPlaced] = useState(null); // { order, razorpay }
   const [receipt, setReceipt] = useState(null); // what Razorpay returned, until the order is confirmed
   const [failedNote, setFailedNote] = useState(false);
+  const [processing, setProcessing] = useState(false); // paid, waiting for Razorpay to capture
+  const [retryable, setRetryable] = useState(true);
   const [now, setNow] = useState(() => Date.now());
   const refs = useRef({});
   const doneRef = useRef(false);
@@ -106,12 +110,25 @@ export default function CheckoutFlow({ artwork, user }) {
   async function confirm(payment, orderId) {
     setPhase("confirming");
     setFormError(null);
+    setProcessing(false);
     try {
-      await payOrder(orderId, payment);
+      const result = await payOrder(orderId, payment);
       doneRef.current = true;
+      if (result?.state === "pending") {
+        // 202: authorized but not captured yet. The webhook finishes the order; look a few times.
+        setProcessing(true);
+        for (let i = 0; i < 5; i += 1) {
+          await new Promise((resolve) => setTimeout(resolve, pollMs));
+          const order = await getMyOrder(orderId).catch(() => null);
+          if (order && !isAwaitingPayment(order)) break;
+        }
+      }
       router.push(`/orders/${encodeURIComponent(orderId)}?placed=1`);
     } catch (err) {
+      // 400 and 409 are final answers (retrying cannot change them); network and 5xx may pass.
+      setRetryable(!(err instanceof ApiError) || err.status >= 500);
       setFormError(errorMessage(err));
+      setProcessing(false);
       setPhase("confirm-failed");
     }
   }
@@ -302,6 +319,11 @@ export default function CheckoutFlow({ artwork, user }) {
               {formError}
             </p>
           )}
+          {artwork.reserved_by_me && phase === "idle" && !placed && (
+            <p role="status" className="text-sm text-muted-foreground">
+              You have an unfinished order for this artwork. Check your delivery details and pay to complete it.
+            </p>
+          )}
           {taken && (
             <p className="text-sm">
               <Link href="/home" className="underline underline-offset-2">
@@ -332,25 +354,32 @@ export default function CheckoutFlow({ artwork, user }) {
 
           {phase === "confirming" && (
             <p role="status" className="text-sm text-muted-foreground">
-              Confirming your payment. Please don’t close this page…
+              {processing ? "Payment is being confirmed" : "Confirming your payment"}. Please don’t close this page…
             </p>
           )}
           {phase === "confirm-failed" && receipt && placed && (
             <div className="rounded-lg border border-border p-4 text-sm">
               <p>
-                Your payment was made, but we couldn’t confirm your order yet. Please don’t pay again. Try
-                confirming once more, or check My orders in a moment.
+                We couldn’t confirm your order yet. Please don’t pay again. If money was taken from your account,
+                check My orders or contact us and we’ll sort it out.
               </p>
-              <button
-                type="button"
-                onClick={() => confirm(receipt, placed.order.id)}
-                className="mt-3 h-12 w-full rounded-full bg-primary text-base font-semibold text-primary-foreground"
-              >
-                Try again
-              </button>
-              <Link href="/orders" className="mt-2 flex min-h-11 items-center justify-center underline underline-offset-2">
-                My orders
-              </Link>
+              {retryable && (
+                <button
+                  type="button"
+                  onClick={() => confirm(receipt, placed.order.id)}
+                  className="mt-3 h-12 w-full rounded-full bg-primary text-base font-semibold text-primary-foreground"
+                >
+                  Try again
+                </button>
+              )}
+              <div className="mt-2 flex flex-wrap justify-center gap-x-6">
+                <Link href="/orders" className="flex min-h-11 items-center underline underline-offset-2">
+                  My orders
+                </Link>
+                <Link href="/contact" className="flex min-h-11 items-center underline underline-offset-2">
+                  Contact us
+                </Link>
+              </div>
             </div>
           )}
 
