@@ -11,6 +11,7 @@ import { ArtistTile, ComingSoon, HomeFooter, Rail, RailCard, Section, Tabs } fro
 import { clearAccessToken, getMe, initSession, logout } from "@/lib/auth-api";
 import { getFeatured, listArtists, listArtworks } from "@/lib/catalogue-api";
 import { loginPath } from "@/lib/redirect";
+import { listWishlist } from "@/lib/wishlist-api";
 import useFreshUser from "@/lib/useFreshUser";
 
 const pill = "rounded-full px-4 py-2 text-sm sm:px-5";
@@ -28,6 +29,12 @@ export default function HomePage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [heroNote, setHeroNote] = useState("");
+  const [tab, setTab] = useState("Newest"); // Newest | Wishlist
+  const [wishlist, setWishlist] = useState(null); // null until the tab is first opened
+  const [wishNext, setWishNext] = useState(null);
+  const [wishError, setWishError] = useState("");
+  const [wishLoading, setWishLoading] = useState(false);
+  const [hearts, setHearts] = useState({}); // hearts changed on this page: id -> on, so every card agrees
 
   // Normal users (viewers/buyers) and artists share this page; artists get an extra hero action.
   const isArtist = Boolean(user?.artist_profile_id);
@@ -70,6 +77,7 @@ export default function HomePage() {
 
   async function search(q) {
     setQuery(q);
+    setTab("Newest");
     setError("");
     try {
       const page = await listArtworks({ limit: 12, q });
@@ -92,6 +100,43 @@ export default function HomePage() {
       setLoadingMore(false);
     }
   }
+
+  async function openTab(next) {
+    setTab(next);
+    if (next !== "Wishlist") return;
+    setWishError("");
+    setWishLoading(true);
+    try {
+      const page = await listWishlist({ limit: 12 });
+      setWishlist(page.items);
+      setWishNext(page.next_cursor);
+    } catch (err) {
+      setWishError(err?.message ?? "Something went wrong. Please try again.");
+    } finally {
+      setWishLoading(false);
+    }
+  }
+
+  async function moreWishlist() {
+    setWishLoading(true);
+    try {
+      const page = await listWishlist({ limit: 12, cursor: wishNext });
+      setWishlist((prev) => [...prev, ...page.items]);
+      setWishNext(page.next_cursor);
+    } catch (err) {
+      setWishError(err?.message ?? "Something went wrong. Please try again.");
+    } finally {
+      setWishLoading(false);
+    }
+  }
+
+  // A heart changed on a card: keep the other cards for the same work in step, and drop an
+  // un-hearted work from the wishlist tab.
+  function heartChanged(artwork, on) {
+    setHearts((h) => ({ ...h, [artwork.id]: on }));
+    if (!on) setWishlist((list) => list && list.filter((w) => w.id !== artwork.id));
+  }
+  const withHeart = (a) => (a.id in hearts ? { ...a, in_wishlist: hearts[a.id] } : a);
 
   async function signOut() {
     try {
@@ -159,17 +204,45 @@ export default function HomePage() {
       </section>
 
       <Section title={query ? `Results for “${query}”` : "Artworks"}>
-        <Tabs tabs={["Newest", "Recently Viewed", "Wishlists Preview"]} active="Newest" />
-        {artworks.length ? (
+        <Tabs tabs={["Newest", "Wishlist"]} active={tab} onChange={openTab} />
+        {tab === "Wishlist" ? (
+          <>
+            {wishError && (
+              <p role="alert" className="mb-3 text-sm text-destructive">
+                {wishError}
+              </p>
+            )}
+            {wishlist === null ? (
+              !wishError && <p className="text-muted-foreground">Loading…</p>
+            ) : wishlist.length ? (
+              <Rail label="Wishlist">
+                {wishlist.map((a) => (
+                  <RailCard key={a.id} artwork={{ ...a, in_wishlist: true }} onWishlistChange={heartChanged} />
+                ))}
+              </Rail>
+            ) : (
+              <p className="text-muted-foreground">
+                Your wishlist is empty. Tap the heart on an artwork to save it here.
+              </p>
+            )}
+            {wishNext && (
+              <div className="mt-6 text-center">
+                <button type="button" onClick={moreWishlist} disabled={wishLoading} className={`${pill} bg-primary text-primary-foreground`}>
+                  {wishLoading ? "Loading…" : "Load more"}
+                </button>
+              </div>
+            )}
+          </>
+        ) : artworks.length ? (
           <Rail label="Artworks">
             {artworks.map((a) => (
-              <RailCard key={a.id} artwork={a} />
+              <RailCard key={a.id} artwork={withHeart(a)} onWishlistChange={heartChanged} />
             ))}
           </Rail>
         ) : (
           <p className="text-muted-foreground">{query ? "No artworks match your search." : "Nothing here yet."}</p>
         )}
-        {nextCursor && (
+        {tab === "Newest" && nextCursor && (
           <div className="mt-6 text-center">
             <button type="button" onClick={loadMore} disabled={loadingMore} className={`${pill} bg-primary text-primary-foreground`}>
               {loadingMore ? "Loading…" : "Load more"}
@@ -182,7 +255,7 @@ export default function HomePage() {
         <Section title="Curated for you">
           <Rail label="Curated for you">
             {curated.map((a) => (
-              <RailCard key={a.id} artwork={a} />
+              <RailCard key={a.id} artwork={withHeart(a)} onWishlistChange={heartChanged} />
             ))}
           </Rail>
         </Section>
