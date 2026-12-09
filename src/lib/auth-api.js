@@ -225,6 +225,16 @@ export function changePassword(currentPassword, newPassword) {
   });
 }
 
+// For accounts without a password (user.has_password === false). googleCredential is a fresh
+// Google ID token (issued within the last 5 minutes, for the account's own email). Success
+// returns { access_token, user } like login and sets a new refresh cookie. Errors: 400 already has
+// a password, 401 Google sign-in failed, 422 password policy, 503 Google unavailable.
+export function setPassword(googleCredential, newPassword) {
+  return authedRequest("/api/v1/auth/password/set", {
+    body: { google_credential: googleCredential, new_password: newPassword },
+  });
+}
+
 export function logout() {
   return request("/api/v1/auth/logout", {});
 }
