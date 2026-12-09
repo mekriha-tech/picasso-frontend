@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ArtistRequestLink from "@/components/ArtistRequestLink";
 
 const link = "underline underline-offset-2 hover:text-foreground";
 
@@ -21,6 +22,7 @@ export default function LegalLinks({ className = "" }) {
       <Link href="/contact" className={link}>
         Contact
       </Link>
+      <ArtistRequestLink />
     </nav>
   );
 }
