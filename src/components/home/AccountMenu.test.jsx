@@ -37,6 +37,7 @@ describe("artist menu", () => {
         ["Edit profile", "/studio/profile"],
         ["View my public page", "/artists/elena-frost"],
         ["Password", "/account/password"],
+        ["My orders", "/orders"],
       ]),
     );
     expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
@@ -99,6 +100,7 @@ describe("non-artist menu", () => {
     expect(screen.getByText("Collector")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /studio|artworks|profile|public page/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Password" })).toHaveAttribute("href", "/account/password");
+    expect(screen.getByRole("link", { name: "My orders" })).toHaveAttribute("href", "/orders");
     await user.click(screen.getByRole("button", { name: "Logout" }));
     expect(onSignOut).toHaveBeenCalled();
     expect(api.fn).not.toHaveBeenCalled();

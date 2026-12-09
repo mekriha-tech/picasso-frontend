@@ -51,14 +51,16 @@ describe.each(CASES)("%s", (_, overrides, label) => {
     await page(work);
     expect(screen.getByText(label)).toBeInTheDocument();
     expect(screen.queryByText(/buying through the site/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /buy now/i })).not.toBeInTheDocument();
   });
 });
 
 describe("a work that is still available", () => {
-  it("keeps the sale tag, offers no buy button, and says buying is not available", async () => {
+  it("keeps the sale tag and offers Buy now, with shipping included", async () => {
     await page(WORK);
-    expect(screen.queryByRole("button", { name: /buy|bid/i })).not.toBeInTheDocument();
-    expect(screen.getByText("Buying through the site is not available yet.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Buy now" })).toBeInTheDocument();
+    expect(screen.queryByText(/not available yet/)).not.toBeInTheDocument();
+    expect(screen.getByText("Shipping within India included.")).toBeInTheDocument();
     render(<RailCard artwork={WORK} />);
     expect(screen.getByText("Sale")).toBeInTheDocument();
     render(<ArtworkSlider works={[WORK]} label="Paintings" />);
