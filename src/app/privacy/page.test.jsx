@@ -40,8 +40,8 @@ describe("what the pages say", () => {
     expect(main).toHaveTextContent("We do not sell your personal information");
   });
 
-  it("says purchases are not available yet", () => {
+  it("terms describe buying, with prices in INR", () => {
     render(<TermsPage />);
-    expect(screen.getByRole("main")).toHaveTextContent("Purchases are not available through the site yet.");
+    expect(screen.getByRole("main")).toHaveTextContent("You can buy an artwork that is shown as for sale");
   });
 });

@@ -14,7 +14,7 @@ describe("legal links in footers", () => {
     (path) => {
       nav.path = path;
       render(<SiteFooter />);
-      expect(hrefs()).toEqual(["/privacy", "/terms"]);
+      expect(hrefs()).toEqual(["/privacy", "/terms", "/refunds", "/shipping", "/contact"]);
     },
   );
 
@@ -26,6 +26,6 @@ describe("legal links in footers", () => {
 
   it("are in the home footer", () => {
     render(<HomeFooter />);
-    expect(hrefs()).toEqual(expect.arrayContaining(["/privacy", "/terms"]));
+    expect(hrefs()).toEqual(expect.arrayContaining(["/privacy", "/terms", "/refunds", "/shipping", "/contact"]));
   });
 });
