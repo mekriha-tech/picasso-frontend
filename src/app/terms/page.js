@@ -27,9 +27,29 @@ export default function TermsPage() {
 
       <Part title="Buying">
         <p>
-          Purchases are not available through the site yet. A price or a “Sale” label is for
-          information only and is not an offer you can accept on the site.
+          You can buy an artwork that is shown as for sale by placing an order and paying on the site. Prices are in
+          Indian rupees (INR), and payments are handled by our payment provider, so we do not see or keep your card
+          details.
         </p>
+        <ul>
+          <li>Each artwork is usually one of a kind. Once it is reserved for another buyer or sold, it is not available.</li>
+          <li>The price shown is the total you pay. Shipping within India is included, with no separate shipping charge.</li>
+          <li>An order is confirmed only when your payment has been received.</li>
+          <li>
+            Canvico arranges delivery, as set out in our{" "}
+            <Link href="/shipping" className="underline underline-offset-2">
+              Shipping and delivery policy
+            </Link>
+            .
+          </li>
+          <li>
+            Cancellations and refunds are covered by our{" "}
+            <Link href="/refunds" className="underline underline-offset-2">
+              Cancellation and refund policy
+            </Link>
+            .
+          </li>
+        </ul>
       </Part>
 
       <Part title="Accounts">

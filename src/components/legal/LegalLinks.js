@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const link = "underline underline-offset-2 hover:text-foreground";
 
-// The two public legal pages, for any footer.
+// The public legal and contact pages, for any footer.
 export default function LegalLinks({ className = "" }) {
   return (
     <nav aria-label="Legal" className={`flex flex-wrap gap-x-5 gap-y-2 ${className}`}>
@@ -11,6 +11,15 @@ export default function LegalLinks({ className = "" }) {
       </Link>
       <Link href="/terms" className={link}>
         Terms
+      </Link>
+      <Link href="/refunds" className={link}>
+        Cancellation and refunds
+      </Link>
+      <Link href="/shipping" className={link}>
+        Shipping and delivery
+      </Link>
+      <Link href="/contact" className={link}>
+        Contact
       </Link>
     </nav>
   );
