@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import AccountMenu from "@/components/home/AccountMenu";
 import Logo from "@/components/Logo";
 import { clearAccessToken, loadCurrentUser, logout } from "@/lib/auth-api";
+import useFreshUser from "@/lib/useFreshUser";
 
 // `right` is always shown; `guest` only to visitors (signed-in users get the account menu, and the
 // logo takes them to /home). Visitors who never logged in cause no auth requests (see initSession).
@@ -24,6 +25,8 @@ export default function SiteHeader({ right, guest = null }) {
       live = false;
     };
   }, []);
+
+  useFreshUser(setUser, Boolean(user));
 
   async function signOut() {
     try {
