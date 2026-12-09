@@ -36,6 +36,7 @@ describe("artist menu", () => {
         ["My Artworks", "/studio/artworks"],
         ["Edit profile", "/studio/profile"],
         ["View my public page", "/artists/elena-frost"],
+        ["Password", "/account/password"],
       ]),
     );
     expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
@@ -89,7 +90,7 @@ describe("artist menu", () => {
 });
 
 describe("non-artist menu", () => {
-  it("shows only the name and Logout, with no studio link or profile request", async () => {
+  it("shows the name, a Password link and Logout, with no studio link or profile request", async () => {
     const api = mockApi({});
     const onSignOut = vi.fn();
     const user = userEvent.setup();
@@ -97,6 +98,7 @@ describe("non-artist menu", () => {
     await open(user);
     expect(screen.getByText("Collector")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /studio|artworks|profile|public page/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Password" })).toHaveAttribute("href", "/account/password");
     await user.click(screen.getByRole("button", { name: "Logout" }));
     expect(onSignOut).toHaveBeenCalled();
     expect(api.fn).not.toHaveBeenCalled();

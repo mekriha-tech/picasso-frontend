@@ -69,6 +69,8 @@ export default function AccountMenu({ user, onSignOut }) {
         ...(slug ? [{ href: `/artists/${slug}`, label: "View my public page" }] : []),
       ]
     : [];
+  // For everyone, whichever way they sign in.
+  links.push({ href: "/account/password", label: "Password" });
 
   return (
     <>
@@ -120,7 +122,7 @@ export default function AccountMenu({ user, onSignOut }) {
                   </Link>
                 </li>
               ))}
-              <li className={links.length ? "mt-1 border-t border-border pt-1" : ""}>
+              <li className="mt-1 border-t border-border pt-1">
                 <button type="button" onClick={onSignOut} className={item}>
                   Logout
                 </button>

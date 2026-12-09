@@ -10,13 +10,20 @@ import { loadGoogleIdentity } from "@/lib/google-identity";
 // Google's own "Sign in with Google" button (Identity Services). Its ID token goes to
 // POST /auth/google; from there it behaves like any login, honouring ?next=. Renders nothing at
 // all when NEXT_PUBLIC_GOOGLE_CLIENT_ID is unset.
-export default function GoogleSignInButton({ text = "continue_with", className = "" }) {
+//
+// With `onCredential`, the button signs nobody in: the fresh ID token is handed to that function
+// instead (used to confirm identity before setting a password).
+export default function GoogleSignInButton({ text = "continue_with", className = "", onCredential: onToken }) {
   // Written out in full so Next can inline it at build time.
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const router = useRouter();
   const holder = useRef(null);
   const [error, setError] = useState(null);
   const [signingIn, setSigningIn] = useState(false);
+  const tokenHandler = useRef(onToken);
+  useEffect(() => {
+    tokenHandler.current = onToken;
+  });
 
   useEffect(() => {
     if (!clientId) return undefined;
@@ -24,6 +31,10 @@ export default function GoogleSignInButton({ text = "continue_with", className =
 
     async function onCredential(response) {
       setError(null);
+      if (tokenHandler.current) {
+        tokenHandler.current(response.credential);
+        return;
+      }
       setSigningIn(true);
       try {
         const result = await loginWithGoogle(response.credential);
