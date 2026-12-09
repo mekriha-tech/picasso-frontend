@@ -106,36 +106,28 @@ export function RailCard({ artwork }) {
   );
 }
 
-// `className` sets the width: the default fits a horizontal rail, pass "w-full" inside a grid.
-export function ArtistTile({ artist, className = "w-56 shrink-0 snap-start md:w-72" }) {
-  const [note, setNote] = useState(false);
+// A large round profile photo (initials in a round placeholder when there is none), the name and
+// the medium beneath. The whole tile is the link to the artist's page. `className` sets the width:
+// the default fits a horizontal rail, pass "w-full" inside a grid.
+export function ArtistTile({ artist, className = "w-36 shrink-0 snap-start md:w-44" }) {
   return (
     <div className={className}>
-      <Link href={`/artists/${artist.slug}`} className="block aspect-[4/5] overflow-hidden rounded-md bg-card">
-        <ArtImage src={artist.cover_image_url} alt={artist.display_name} className="h-full w-full object-cover bg-card!" />
+      <Link
+        href={`/artists/${artist.slug}`}
+        className="group flex min-h-11 flex-col items-center gap-3 rounded-xl p-2 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="rounded-full ring-1 ring-border transition-shadow group-hover:ring-2 group-hover:ring-border-strong">
+          <Avatar src={artist.avatar_url} name={artist.display_name} size={120} decorative />
+        </span>
+        <span className="min-w-0 max-w-full">
+          <span className="block break-words text-sm font-semibold leading-snug group-hover:underline">
+            {artist.display_name}
+          </span>{" "}
+          {artist.primary_medium && (
+            <span className="mt-0.5 block break-words text-xs text-muted-foreground">{artist.primary_medium}</span>
+          )}
+        </span>
       </Link>
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Avatar src={artist.avatar_url} name={artist.display_name} size={32} decorative />
-          <div className="min-w-0">
-            <Link href={`/artists/${artist.slug}`} className="block truncate text-sm font-semibold hover:underline">
-              {artist.display_name}
-            </Link>
-            <p className="truncate text-xs text-muted-foreground">{artist.primary_medium}</p>
-          </div>
-        </div>
-        <GatedAction
-          onAllowed={() => setNote(true)}
-          className="rounded-md border border-border-strong px-4 py-1 text-xs"
-        >
-          Follow
-        </GatedAction>
-      </div>
-      {note && (
-        <p role="status" className="mt-1 text-xs text-muted-foreground">
-          Following is coming soon.
-        </p>
-      )}
     </div>
   );
 }
