@@ -2,18 +2,22 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ArtworkPage from "./page";
-import { mockApi, resetSession } from "@/test/api-mock";
+import { loggedIn, mockApi, resetSession } from "@/test/api-mock";
 
+const nav = vi.hoisted(() => ({ router: { push: vi.fn(), replace: vi.fn() } }));
 vi.mock("next/navigation", () => ({
   useParams: () => ({ slug: "blue" }),
   usePathname: () => "/artworks/blue",
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => nav.router,
 }));
 
 const photo = (n) => ({ url: `https://cdn.example/${n}.webp`, alt_text: `Photo ${n}`, sort_order: n });
 const ARTWORK = { id: "w-1", slug: "blue", title: "Blue", listing_type: "display", badge: "display", artist: { slug: "e", display_name: "E" } };
 
-afterEach(resetSession);
+afterEach(() => {
+  resetSession();
+  nav.router.push.mockClear();
+});
 
 describe("artwork page viewer", () => {
   it("opens on the selected photo and keeps the page on the photo last viewed", async () => {
@@ -35,5 +39,44 @@ describe("artwork page viewer", () => {
     render(<ArtworkPage />);
     await screen.findByRole("heading", { name: "Blue" });
     expect(screen.queryByRole("button", { name: /full screen/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("Buy now", () => {
+  const SALE = { ...ARTWORK, listing_type: "sale", badge: "For Sale", status: "published", price: "16000.00" };
+
+  it("sends a logged-out visitor to log in, then back to the checkout", async () => {
+    mockApi({ "GET /api/v1/artworks/blue": { body: SALE } });
+    const user = userEvent.setup();
+    render(<ArtworkPage />);
+    await user.click(await screen.findByRole("button", { name: "Buy now" }));
+    expect(nav.router.push).toHaveBeenCalledWith("/login?next=%2Fartworks%2Fblue%2Fcheckout");
+  });
+
+  it("takes a logged-in visitor to the checkout", async () => {
+    loggedIn();
+    mockApi({ "GET /api/v1/artworks/blue": { body: SALE } });
+    const user = userEvent.setup();
+    render(<ArtworkPage />);
+    await user.click(await screen.findByRole("button", { name: "Buy now" }));
+    expect(nav.router.push).toHaveBeenCalledWith("/artworks/blue/checkout");
+  });
+
+  it("shows the buyer with an open payment window Complete your payment, not Reserved", async () => {
+    loggedIn();
+    mockApi({ "GET /api/v1/artworks/blue": { body: { ...SALE, status: "reserved", reserved_by_me: true, pending_order_id: "o-1" } } });
+    const user = userEvent.setup();
+    render(<ArtworkPage />);
+    await user.click(await screen.findByRole("button", { name: "Complete your payment" }));
+    expect(nav.router.push).toHaveBeenCalledWith("/artworks/blue/checkout");
+    expect(screen.queryByText(/please try again later/)).not.toBeInTheDocument();
+  });
+
+  it("shows a reserved work as Reserved with a try-later message and no Buy now", async () => {
+    mockApi({ "GET /api/v1/artworks/blue": { body: { ...SALE, status: "reserved" } } });
+    render(<ArtworkPage />);
+    expect(await screen.findByText(/please try again later/)).toBeInTheDocument();
+    expect(screen.getByText("Reserved")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Buy now" })).not.toBeInTheDocument();
   });
 });

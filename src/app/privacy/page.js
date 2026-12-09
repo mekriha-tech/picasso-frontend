@@ -30,6 +30,12 @@ export default function PrivacyPage() {
             agent) of that session, when it was used, and when you last logged in. We use this to keep accounts secure.
           </li>
           <li>
+            <strong>Orders:</strong> when you buy an artwork we keep the order (the artwork, the amount, its status and
+            dates) and the delivery name, phone number and address you enter. We use them to arrange delivery and to
+            answer questions about your order. The artist whose work you bought can see that it was ordered and its
+            status, but not your delivery address.
+          </li>
+          <li>
             <strong>Administration:</strong> actions our administrators take on accounts are logged, with the email
             addresses involved.
           </li>
@@ -83,6 +89,11 @@ export default function PrivacyPage() {
             place a photo was taken.
           </li>
           <li>Google provides the sign-in button on the log in and sign up pages.</li>
+          <li>
+            Razorpay processes payments. You enter your card or other payment details in Razorpay’s own window, so we
+            do not see or store them. Razorpay tells us whether a payment succeeded and gives us a payment reference,
+            and it receives your name, email address and phone number to process the payment, under its own policies.
+          </li>
           <li>The virtual gallery is shown inside the page by FlipHTML5.</li>
         </ul>
         <p>

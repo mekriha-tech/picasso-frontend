@@ -7,7 +7,7 @@ import ArtImage from "@/components/ArtImage";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import GatedAction from "@/components/GatedAction";
 import SiteHeader from "@/components/home/SiteHeader";
-import { getAccessToken } from "@/lib/auth-api";
+import { getAccessToken, initSession } from "@/lib/auth-api";
 import { unavailableLabel } from "@/lib/availability";
 import { getArtwork } from "@/lib/catalogue-api";
 import { formatINR } from "@/lib/format";
@@ -189,9 +189,41 @@ export default function ArtworkPage() {
             <Detail label="Category" value={a.category} />
           </dl>
 
-          {/* Nothing can be bought on the site: say so where a price might suggest otherwise. */}
-          {a.listing_type === "sale" && !unavailable && (
-            <p className="mt-8 text-sm text-muted-foreground">Buying through the site is not available yet.</p>
+          {/* Buying: logged-out visitors log in first and come back to the checkout. */}
+          {a.listing_type === "sale" && (!unavailable || a.reserved_by_me) && (
+            <div className="mt-8">
+              <button
+                type="button"
+                onClick={async () => {
+                  const checkout = `/artworks/${encodeURIComponent(a.slug)}/checkout`;
+                  if (!(await initSession())) router.push(loginPath(checkout));
+                  else router.push(checkout);
+                }}
+                className="h-14 w-full rounded-full bg-primary text-base font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                {a.reserved_by_me ? "Complete your payment" : "Buy now"}
+              </button>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {a.reserved_by_me
+                  ? "This artwork is held for you while your payment window is open."
+                  : "Shipping within India included."}
+              </p>
+            </div>
+          )}
+          {a.listing_type === "sale" && unavailable === "Sold" && (
+            <p className="mt-8 text-muted-foreground">This artwork has been sold.</p>
+          )}
+          {a.listing_type === "sale" && unavailable === "Reserved" && !a.reserved_by_me && (
+            <div className="mt-8 rounded-lg border border-border p-4 text-sm">
+              <p className="text-muted-foreground">
+                Someone is buying this artwork right now. If they don’t complete the payment it becomes available
+                again, so please try again later. If it’s your order, you’ll find it under{" "}
+                <Link href="/orders" className="underline">
+                  My orders
+                </Link>
+                .
+              </p>
+            </div>
           )}
 
           {/* The wishlist is not in the backend yet: a gated placeholder. */}
