@@ -63,6 +63,10 @@ export default function RefundsPage() {
           on the payment provider and your bank.
         </p>
         <p>
+          The price shown for an artwork is the total you pay, with shipping within India included, so a refund is
+          for that amount.
+        </p>
+        <p>
           If money has left your account but your order does not show as paid, contact us with your order details
           rather than paying again.
         </p>

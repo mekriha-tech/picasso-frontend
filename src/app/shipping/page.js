@@ -45,7 +45,10 @@ export default function ShippingPage() {
       </Part>
 
       <Part title="Cost">
-        <p>The total you pay is shown at checkout before you confirm your order.</p>
+        <p>
+          Shipping within India is included in the price of the artwork. The price shown is the total you pay: there
+          is no separate shipping charge.
+        </p>
       </Part>
 
       <Part title="When your artwork arrives">

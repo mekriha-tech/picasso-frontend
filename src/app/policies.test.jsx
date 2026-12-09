@@ -39,6 +39,17 @@ describe("policy wording", () => {
     expect(screen.getByText(/payment method you used/)).toBeInTheDocument();
   });
 
+  it("shipping is included in the price, with no separate charge", () => {
+    for (const Page of [ShippingPage, TermsPage]) {
+      const { container, unmount } = render(<Page />);
+      expect(container.textContent).toMatch(/Shipping within India is included/);
+      expect(container.textContent).toMatch(/no separate shipping charge/);
+      unmount();
+    }
+    render(<RefundsPage />);
+    expect(screen.getByText(/with shipping within India included/)).toBeInTheDocument();
+  });
+
   it("states no specific numbers of days or hours", () => {
     for (const Page of [RefundsPage, ShippingPage]) {
       const { container, unmount } = render(<Page />);
