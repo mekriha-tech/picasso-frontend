@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import ArtistPage from "./page";
+import ArtistPage from "./ArtistView";
 import { mockApi, resetSession } from "@/test/api-mock";
 
 vi.mock("next/navigation", () => ({

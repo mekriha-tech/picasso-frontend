@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import ArtworkPage from "./page";
+import ArtworkPage from "./ArtworkView";
 import { loggedIn, mockApi, resetSession } from "@/test/api-mock";
 
 const nav = vi.hoisted(() => ({ router: { push: vi.fn(), replace: vi.fn() } }));
@@ -94,5 +94,34 @@ describe("wishlist on the artwork page", () => {
     expect(await screen.findByRole("button", { name: "Add to wishlist" })).toBeInTheDocument();
     expect(api.calls("DELETE /api/v1/me/wishlist/w-1")).toHaveLength(1);
     expect(container).not.toHaveTextContent(/wishlist is coming soon/i);
+  });
+});
+
+describe("server-rendered markup", () => {
+  it("contains the real content before any script runs", async () => {
+    const { renderToString } = await import("react-dom/server");
+    const html = renderToString(
+      <ArtworkPage
+        initial={{
+          ...ARTWORK,
+          title: "Sky",
+          artist: { slug: "elena", display_name: "Elena Frost" },
+          medium: "Oil",
+          year: 2024,
+          description: "A wide sky.",
+          listing_type: "sale",
+          status: "published",
+          price: "16000.00",
+          images: [photo(1)],
+        }}
+      />,
+    );
+    expect(html).toContain("<h1");
+    expect(html).toContain("Sky");
+    expect(html).toContain("Elena Frost");
+    expect(html).toContain("A wide sky.");
+    expect(html).toContain("₹ 16,000");
+    expect(html).toContain('alt="Photo 1"');
+    expect(html).not.toContain("Loading");
   });
 });

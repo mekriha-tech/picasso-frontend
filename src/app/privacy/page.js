@@ -1,6 +1,7 @@
 import LegalPage, { Contact, Part } from "@/components/legal/LegalPage";
 
 export const metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy policy",
   description: "What Canvico collects, why, and how to ask for it to be changed or deleted.",
 };
