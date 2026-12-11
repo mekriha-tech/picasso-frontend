@@ -4,15 +4,35 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import SiteHeader from "@/components/home/SiteHeader";
-import { getMyApplication, saveApplication, submitApplication } from "@/lib/artist-application-api";
+import WorkSlot from "@/components/artist-request/WorkSlot";
+import {
+  getMyApplication,
+  removeWorkPhoto,
+  saveApplication,
+  saveWork,
+  submitApplication,
+  uploadWorkPhoto,
+} from "@/lib/artist-application-api";
 import { loadCurrentUser } from "@/lib/auth-api";
 import { ApiError, errorMessage } from "@/lib/errors";
 import { cleanPhone } from "@/lib/india";
 import { loginPath } from "@/lib/redirect";
+import { checkImageFile } from "@/lib/upload";
 import useFreshUser from "@/lib/useFreshUser";
 
 const PAGE = "/become-an-artist";
 const REAPPLY_DAYS = 30; // the backend's cooldown after a rejection
+// A work photo slot. saved: the photo already on the server; file/local: one picked but not sent.
+const EMPTY_SLOT = { file: null, local: null, saved: null, title: "", error: null, titleError: null, progress: null };
+
+function slotsFrom(app) {
+  return [0, 1].map((i) => {
+    const w = app?.status === "draft" ? app.works?.find((x) => x.slot_index === i) : null;
+    return w ? { ...EMPTY_SLOT, saved: w.preview_url ?? w.image_url, title: w.title ?? "" } : EMPTY_SLOT;
+  });
+}
+
+const revoke = (url) => url && URL.revokeObjectURL?.(url);
 const inputCls =
   "h-12 w-full rounded-md border border-ring/40 bg-accent px-3 text-base text-foreground outline-none focus:border-foreground aria-[invalid=true]:border-destructive";
 
@@ -57,6 +77,53 @@ export default function BecomeAnArtistPage() {
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const refs = useRef({});
+  const [slots, setSlots] = useState(() => slotsFrom(null));
+  const setSlot = (i, patch) => setSlots((all) => all.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  // Object URLs of picked files, released when replaced, removed or when the page goes away.
+  const urls = useRef([null, null]);
+  useEffect(() => {
+    const held = urls.current;
+    return () => held.forEach(revoke);
+  }, []);
+
+  function pickPhoto(i, file) {
+    const problem = checkImageFile(file);
+    if (problem) return setSlot(i, { error: problem });
+    revoke(urls.current[i]);
+    urls.current[i] = URL.createObjectURL(file);
+    setSlot(i, { file, local: urls.current[i], error: null });
+  }
+
+  async function removePhoto(i) {
+    setSlot(i, { error: null });
+    try {
+      if (slots[i].saved) await removeWorkPhoto(i);
+      revoke(urls.current[i]);
+      urls.current[i] = null;
+      setSlot(i, EMPTY_SLOT);
+    } catch (err) {
+      setSlot(i, { error: errorMessage(err, "The photo could not be removed. Please try again.") });
+    }
+  }
+
+  // Uploads the picked photos and names every work. Returns false if a photo did not go through.
+  async function sendWorks() {
+    for (const [i, slot] of slots.entries()) {
+      if (!slot.file && !slot.saved) continue;
+      if (slot.file) {
+        setSlot(i, { progress: 0, error: null });
+        try {
+          const sent = await uploadWorkPhoto(i, slot.file, { onProgress: (p) => setSlot(i, { progress: p }) });
+          setSlot(i, { progress: null, file: null, saved: sent.preview_url ?? sent.image_url });
+        } catch (err) {
+          setSlot(i, { progress: null, error: errorMessage(err, "The photo could not be uploaded. Please try again.") });
+          return false;
+        }
+      }
+      await saveWork(i, { title: slot.title.trim() });
+    }
+    return true;
+  }
 
   useEffect(() => {
     let live = true;
@@ -76,6 +143,7 @@ export default function BecomeAnArtistPage() {
           phone: existing?.phone ?? "",
           email: existing?.contact_email ?? me.email ?? "",
         });
+        setSlots(slotsFrom(existing));
         setState({ step: open ? "review" : "form" });
       } catch (err) {
         if (live) setState({ step: "error", message: errorMessage(err) });
@@ -117,10 +185,13 @@ export default function BecomeAnArtistPage() {
     if (!values.name.trim()) found.name = "Enter your name.";
     if (!cleanPhone(values.phone)) found.phone = "Enter a 10-digit mobile number.";
     if (values.email.trim() && !/^\S+@\S+\.\S+$/.test(values.email.trim())) found.email = "Enter a valid email address.";
+    const untitled = slots.map((s) => (s.file || s.saved) && !s.title.trim());
+    untitled.forEach((missing, i) => setSlot(i, { titleError: missing ? "Give this work a title." : null }));
     setErrors(found);
     setFormError(null);
     const first = ["name", "phone", "email"].find((k) => found[k]);
     if (first) return refs.current[first]?.focus();
+    if (untitled.some(Boolean)) return refs.current[`work${untitled.indexOf(true)}`]?.focus();
 
     setBusy(true);
     try {
@@ -129,6 +200,10 @@ export default function BecomeAnArtistPage() {
         phone: cleanPhone(values.phone),
         contact_email: values.email.trim() || null,
       });
+      if (!(await sendWorks())) {
+        setFormError("A photo didn’t upload. Try again, or remove it to send without it.");
+        return;
+      }
       setApp(await submitApplication());
       setState({ step: "review" });
     } catch (err) {
@@ -207,6 +282,17 @@ export default function BecomeAnArtistPage() {
                 <dt className="text-muted-foreground">Status</dt>
                 <dd>{app?.status === "under_review" ? "Being reviewed" : "Waiting for review"}</dd>
               </div>
+              {app?.works?.length > 0 && (
+                <div className="flex justify-between gap-4 border-b border-border py-2">
+                  <dt className="text-muted-foreground">Works</dt>
+                  <dd className="flex flex-wrap justify-end gap-2">
+                    {app.works.map((w) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={w.slot_index} src={w.preview_url ?? w.image_url} alt={w.title} className="h-16 w-16 rounded object-cover" />
+                    ))}
+                  </dd>
+                </div>
+              )}
               {prettyDate(app?.submitted_at) && (
                 <div className="flex justify-between gap-4 border-b border-border py-2">
                   <dt className="text-muted-foreground">Sent</dt>
@@ -299,6 +385,27 @@ export default function BecomeAnArtistPage() {
                   aria-describedby={errors.email ? "ar-email-error" : "ar-email-hint"}
                 />
               </Field>
+
+              <fieldset className="space-y-3">
+                <legend className="text-sm font-medium">Your work (optional)</legend>
+                <p className="text-sm text-muted-foreground">Add up to 2 photos of your paintings.</p>
+                {slots.map((slot, i) => (
+                  <WorkSlot
+                    key={i}
+                    index={i}
+                    photo={slot.local ?? slot.saved}
+                    title={slot.title}
+                    titleError={slot.titleError}
+                    titleRef={(el) => (refs.current[`work${i}`] = el)}
+                    error={slot.error}
+                    progress={slot.progress}
+                    disabled={busy}
+                    onPick={(file) => pickPhoto(i, file)}
+                    onRemove={() => removePhoto(i)}
+                    onTitle={(title) => setSlot(i, { title, titleError: null })}
+                  />
+                ))}
+              </fieldset>
 
               {formError && (
                 <p role="alert" className="text-sm text-destructive">
