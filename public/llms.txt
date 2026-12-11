@@ -1,0 +1,27 @@
+# Canvico
+
+> Canvico is an online gallery of original art and the artists who make it. Visitors can look at paintings, read about the artists, get original work (shipped within India) and walk through a virtual 3D gallery. Prices are in Indian rupees (INR).
+
+Each artwork page gives the title, artist, medium, year, size, category, a description, the price or "Sold", and photos. Each artist page gives a name, medium, a statement and a list of their works. Artists are approved by Canvico before they can show work.
+
+The public preview shows a selection of the newest and featured works. Logging in shows the full collection.
+
+## Main pages
+
+- [Home](https://canvico.com/): the gallery front page and a first look at the work
+- [Artists](https://canvico.com/artists): the artists on Canvico
+- Artwork pages: https://canvico.com/artworks/{slug} (linked from the home page and artist pages)
+- Artist pages: https://canvico.com/artists/{slug}
+- [Sitemap](https://canvico.com/sitemap.xml): every artwork and artist page open to visitors
+
+## Policies and contact
+
+- [Shipping](https://canvico.com/shipping)
+- [Refunds](https://canvico.com/refunds)
+- [Terms](https://canvico.com/terms)
+- [Privacy](https://canvico.com/privacy)
+- [Contact](https://canvico.com/contact)
+
+## Using this content
+
+Artworks are the property of their artists. Please link to the page and credit the artist and Canvico when you describe or quote a work. Search and answer assistants are welcome; use of the site's images or text to train AI models is not permitted (see robots.txt).

@@ -2,6 +2,7 @@ import Link from "next/link";
 import LegalPage, { Contact, Part } from "@/components/legal/LegalPage";
 
 export const metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms",
   description: "The terms for browsing Canvico, holding an account and showing work as an artist.",
 };

@@ -6,7 +6,8 @@ import { useState } from "react";
 // neutral placeholder when the URL is missing or fails to load.
 // The caller chooses the fit (object-cover for cropped cards, object-contain to show the whole
 // image); `fallbackClassName` sizes the placeholder when there is no usable image.
-export default function ArtImage({ src, alt, className = "", fallbackClassName = "" }) {
+// `eager` is for the main image of a page (it is what the visitor came for): no lazy loading.
+export default function ArtImage({ src, alt, className = "", fallbackClassName = "", eager = false }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
@@ -24,7 +25,7 @@ export default function ArtImage({ src, alt, className = "", fallbackClassName =
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
       onError={() => setFailed(true)}
       className={className}
     />

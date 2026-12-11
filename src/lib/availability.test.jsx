@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import ArtworkPage from "@/app/artworks/[slug]/page";
+import ArtworkPage from "@/app/artworks/[slug]/ArtworkView";
 import ArtworkCard from "@/components/ArtworkCard";
 import ArtworkSlider from "@/components/ArtworkSlider";
 import { RailCard } from "@/components/home/Rails";

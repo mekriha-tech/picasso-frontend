@@ -1,263 +1,30 @@
-"use client";
+import { notFound } from "next/navigation";
+import JsonLd from "@/components/JsonLd";
+import { getPublicArtwork } from "@/lib/catalogue-server";
+import { artworkJsonLd, artworkMetadata, NOINDEX } from "@/lib/seo";
+import ArtworkView from "./ArtworkView";
 
-import Link from "next/link";
-import { useParams, usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import ArtImage from "@/components/ArtImage";
-import ArtworkViewer from "@/components/ArtworkViewer";
-import GatedAction from "@/components/GatedAction";
-import WishlistButton from "@/components/WishlistButton";
-import SiteHeader from "@/components/home/SiteHeader";
-import { getAccessToken, initSession } from "@/lib/auth-api";
-import { unavailableLabel } from "@/lib/availability";
-import { getArtwork } from "@/lib/catalogue-api";
-import { formatINR } from "@/lib/format";
-import { loginPath } from "@/lib/redirect";
-
-const BADGES = { auction: "On display", sale: "For sale", display: "On display", sold: "Sold" };
-const pill = "rounded-full px-5 py-2.5 text-sm";
-
-function Detail({ label, value }) {
-  if (!value) return null;
-  return (
-    <div>
-      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm text-foreground">{value}</dd>
-    </div>
-  );
+// Rendered on the server so search engines and AI crawlers get the real content, not "Loading".
+// The server only sees what a logged-out visitor may see (the teaser set); ArtworkView then
+// re-reads the work in the browser with the visitor's token.
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const record = await getPublicArtwork(slug);
+  if (record.state === "notfound") notFound();
+  if (record.state === "ok") return artworkMetadata(record.data);
+  // Outside the public preview, or the API is down: nothing worth indexing.
+  return { title: { absolute: "Artwork | Canvico" }, ...NOINDEX };
 }
 
-function Message({ title, children }) {
+export default async function ArtworkPage({ params }) {
+  const { slug } = await params;
+  const record = await getPublicArtwork(slug);
+  if (record.state === "notfound") notFound();
+  if (record.state !== "ok") return <ArtworkView initialState={record.state === "login" ? "login" : "loading"} />;
   return (
-    <div className="mx-auto max-w-xl px-6 py-24 text-center">
-      <h1 className="text-2xl font-medium tracking-tight">{title}</h1>
-      <div className="mt-3 text-muted-foreground">{children}</div>
-    </div>
-  );
-}
-
-export default function ArtworkPage() {
-  const { slug } = useParams();
-  const pathname = usePathname();
-  const router = useRouter();
-  const [artwork, setArtwork] = useState(null);
-  const [state, setState] = useState("loading"); // loading | ok | login | notfound | error
-  const [active, setActive] = useState(0);
-  const [zooming, setZooming] = useState(false);
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    (async () => {
-      try {
-        const data = await getArtwork(slug);
-        if (!live) return;
-        setLoggedIn(!!getAccessToken());
-        setArtwork(data);
-        setState("ok");
-      } catch (err) {
-        if (!live) return;
-        if (err.status === 404) setState("notfound");
-        else if (err.status === 401) setState("login");
-        else setState("error");
-      }
-    })();
-    return () => {
-      live = false;
-    };
-  }, [slug]);
-
-  let body;
-  if (state === "loading") {
-    body = <Message title="Loading…" />;
-  } else if (state === "notfound") {
-    body = (
-      <Message title="Artwork not found">
-        <Link href="/" className="underline">
-          Back to the gallery
-        </Link>
-      </Message>
-    );
-  } else if (state === "login") {
-    body = (
-      <Message title="Log in to see more of the gallery">
-        <p>This work is outside the public preview.</p>
-        <Link
-          href={loginPath(pathname)}
-          className={`${pill} mt-6 inline-block bg-primary text-primary-foreground`}
-        >
-          Log in
-        </Link>
-      </Message>
-    );
-  } else if (state === "error") {
-    body = <Message title="Something went wrong">Please try again in a moment.</Message>;
-  } else {
-    const a = artwork;
-    const images = a.images?.length
-      ? [...a.images].sort((x, y) => x.sort_order - y.sort_order)
-      : [{ url: a.primary_image_url, alt_text: a.title }];
-    const shownIndex = Math.min(active, images.length - 1);
-    const current = images[shownIndex];
-    const photos = images.filter((img) => img.url).map((img) => ({ url: img.url, alt: img.alt_text || a.title }));
-    const price = formatINR(a.price ?? a.sold_price);
-    const unavailable = unavailableLabel(a); // "Sold", "Reserved" or null
-    const meta = [a.medium, a.year, a.category].filter(Boolean);
-    const size =
-      a.dimensions ?? (a.width_cm && a.height_cm ? `${a.width_cm} × ${a.height_cm} cm` : null);
-
-    body = (
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 md:grid-cols-[3fr_2fr]">
-        <div>
-          <div className="flex justify-center bg-muted">
-            {current.url ? (
-              <button
-                type="button"
-                onClick={() => setZooming(true)}
-                aria-label={`View ${a.title} full screen and zoom`}
-                className="group relative flex w-full cursor-zoom-in justify-center"
-              >
-                <ArtImage
-                  src={current.url}
-                  alt={current.alt_text || a.title}
-                  className="h-auto max-h-[75vh] w-auto max-w-full object-contain"
-                  fallbackClassName="h-80 w-full"
-                />
-                <span aria-hidden="true" className="absolute bottom-3 right-3 rounded-full bg-neutral-950/70 px-3 py-1.5 text-xs text-white">
-                  Zoom ⤢
-                </span>
-              </button>
-            ) : (
-              <ArtImage src={null} alt={a.title} fallbackClassName="h-80 w-full" />
-            )}
-          </div>
-          {zooming && photos.length > 0 && (
-            <ArtworkViewer
-              images={photos}
-              index={Math.max(0, photos.findIndex((p) => p.url === current.url))}
-              title={a.title}
-              onIndexChange={(i) => setActive(images.findIndex((img) => img.url === photos[i].url))}
-              onClose={() => setZooming(false)}
-            />
-          )}
-          {images.length > 1 && (
-            <ul className="mt-3 flex gap-3">
-              {images.map((img, i) => (
-                <li key={img.url}>
-                  <button
-                    type="button"
-                    onClick={() => setActive(i)}
-                    aria-label={`Show image ${i + 1}`}
-                    aria-current={i === active}
-                    className={`block h-16 w-16 overflow-hidden bg-muted ${
-                      i === active ? "ring-2 ring-foreground" : "opacity-70"
-                    }`}
-                  >
-                    <ArtImage src={img.url} alt="" className="h-full w-full object-contain" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <div>
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            {unavailable ?? BADGES[a.badge] ?? a.badge}
-          </p>
-          <h1 className="mt-2 text-3xl font-medium tracking-tight">{a.title}</h1>
-          <p className="mt-1 text-muted-foreground">
-            by{" "}
-            <Link href={`/artists/${a.artist?.slug}`} className="underline">
-              {a.artist?.display_name}
-            </Link>
-            {meta.length > 0 && <> · {meta.join(" · ")}</>}
-          </p>
-
-          {price && <p className="mt-6 text-2xl text-foreground">{price}</p>}
-
-          {a.description && (
-            <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-foreground">
-              {a.description}
-            </p>
-          )}
-
-          <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-6">
-            <Detail label="Medium" value={a.medium} />
-            <Detail label="Year" value={a.year} />
-            <Detail label="Size" value={size} />
-            <Detail label="Category" value={a.category} />
-          </dl>
-
-          {/* Buying: logged-out visitors log in first and come back to the checkout. */}
-          {a.listing_type === "sale" && (!unavailable || a.reserved_by_me) && (
-            <div className="mt-8">
-              <button
-                type="button"
-                onClick={async () => {
-                  const checkout = `/artworks/${encodeURIComponent(a.slug)}/checkout`;
-                  if (!(await initSession())) router.push(loginPath(checkout));
-                  else router.push(checkout);
-                }}
-                className="h-14 w-full rounded-full bg-primary text-base font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-              >
-                {a.reserved_by_me ? "Complete your payment" : "Buy now"}
-              </button>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {a.reserved_by_me
-                  ? "This artwork is held for you while your payment window is open."
-                  : "Shipping within India included."}
-              </p>
-            </div>
-          )}
-          {a.listing_type === "sale" && unavailable === "Sold" && (
-            <p className="mt-8 text-muted-foreground">This artwork has been sold.</p>
-          )}
-          {a.listing_type === "sale" && unavailable === "Reserved" && !a.reserved_by_me && (
-            <div className="mt-8 rounded-lg border border-border p-4 text-sm">
-              <p className="text-muted-foreground">
-                Someone is buying this artwork right now. If they don’t complete the payment it becomes available
-                again, so please try again later. If it’s your order, you’ll find it under{" "}
-                <Link href="/orders" className="underline">
-                  My orders
-                </Link>
-                .
-              </p>
-            </div>
-          )}
-
-          <div className="mt-8 flex flex-wrap items-start gap-3">
-            <WishlistButton artwork={a} variant="pill" />
-            <GatedAction
-              className={`${pill} border border-border-strong`}
-              onAllowed={() => router.push("/gallery")}
-            >
-              View in VR gallery
-            </GatedAction>
-          </div>
-          {!loggedIn && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              <Link href={loginPath(pathname)} className="underline">
-                Log in
-              </Link>{" "}
-              to enter the VR gallery.
-            </p>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader
-        right={
-          <Link href={loggedIn ? "/home" : "/"} className="text-muted-foreground">
-            ← Gallery
-          </Link>
-        }
-      />
-      {body}
-    </div>
+    <>
+      <JsonLd data={artworkJsonLd(record.data)} />
+      <ArtworkView initial={record.data} />
+    </>
   );
 }

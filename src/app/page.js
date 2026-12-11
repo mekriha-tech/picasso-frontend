@@ -6,7 +6,11 @@ import GatedAction from "@/components/GatedAction";
 import LandingGate from "@/components/home/LandingGate";
 import SiteHeader from "@/components/home/SiteHeader";
 import VrPreview from "@/components/home/VrPreview";
+import JsonLd from "@/components/JsonLd";
 import { getLandingData } from "@/lib/catalogue-server";
+import { homeJsonLd } from "@/lib/seo";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 const btn = "rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground";
 
@@ -16,6 +20,7 @@ export default async function LandingPage() {
 
   return (
     <LandingGate>
+      <JsonLd data={homeJsonLd()} />
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader
           guest={

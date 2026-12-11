@@ -2,6 +2,7 @@ import Link from "next/link";
 import LegalPage, { Contact, Part } from "@/components/legal/LegalPage";
 
 export const metadata = {
+  alternates: { canonical: "/refunds" },
   title: "Cancellation and refund policy",
   description: "When an order can be cancelled or refunded on Canvico, and how to ask.",
 };
