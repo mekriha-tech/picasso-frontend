@@ -5,7 +5,7 @@ import { useState } from "react";
 import Logo from "@/components/Logo";
 import ArtImage from "@/components/ArtImage";
 import Avatar from "@/components/Avatar";
-import GatedAction from "@/components/GatedAction";
+import WishlistButton from "@/components/WishlistButton";
 import LegalLinks from "@/components/legal/LegalLinks";
 import { unavailableLabel } from "@/lib/availability";
 import { formatINR } from "@/lib/format";
@@ -25,17 +25,21 @@ export function Section({ title, action, children }) {
   );
 }
 
-export function Tabs({ tabs, active }) {
+export function Tabs({ tabs, active, onChange, label = "Artworks view" }) {
   return (
-    <div className="mb-6 flex gap-6 text-sm">
+    <div role="group" aria-label={label} className="mb-6 flex gap-6 text-sm">
       {tabs.map((t) => (
-        <span
+        <button
           key={t}
-          aria-current={t === active}
-          className={t === active ? "border-b-2 border-foreground pb-1" : "pb-1 text-muted-foreground"}
+          type="button"
+          onClick={() => onChange(t)}
+          aria-pressed={t === active}
+          className={`min-h-11 outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            t === active ? "border-b-2 border-foreground font-medium" : "text-muted-foreground hover:text-foreground"
+          }`}
         >
           {t}
-        </span>
+        </button>
       ))}
     </div>
   );
@@ -57,10 +61,10 @@ export function Rail({ children, label }) {
   );
 }
 
-export function RailCard({ artwork }) {
+export function RailCard({ artwork, onWishlistChange }) {
+  const [wishNote, setWishNote] = useState("");
   const price = formatINR(artwork.price ?? artwork.sold_price);
   const tag = unavailableLabel(artwork) ?? TAGS[artwork.listing_type] ?? artwork.badge;
-  const [note, setNote] = useState(false);
   return (
     <article className="w-56 shrink-0 snap-start md:w-60">
       <Link href={`/artworks/${artwork.slug}`} className="relative block aspect-[4/5] overflow-hidden rounded-md bg-card">
@@ -81,13 +85,7 @@ export function RailCard({ artwork }) {
           <p className="mt-0.5 text-xs text-brand">{price ?? "Not for sale"}</p>
         </div>
         <div className="flex shrink-0 gap-1.5">
-          <GatedAction
-            onAllowed={() => setNote(true)}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-border-strong/60 text-xs"
-          >
-            <span className="sr-only">Add to wishlist</span>
-            <span aria-hidden>♥</span>
-          </GatedAction>
+          <WishlistButton artwork={artwork} onChange={onWishlistChange} onError={setWishNote} />
           <Link
             href={`/artworks/${artwork.slug}`}
             className="flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-xs text-background"
@@ -97,9 +95,9 @@ export function RailCard({ artwork }) {
           </Link>
         </div>
       </div>
-      {note && (
+      {wishNote && (
         <p role="status" className="mt-1 text-xs text-muted-foreground">
-          Wishlist is coming soon.
+          {wishNote}
         </p>
       )}
     </article>

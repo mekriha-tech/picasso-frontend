@@ -80,3 +80,19 @@ describe("Buy now", () => {
     expect(screen.queryByRole("button", { name: "Buy now" })).not.toBeInTheDocument();
   });
 });
+
+describe("wishlist on the artwork page", () => {
+  it("toggles for real: hearted work says Remove from wishlist, and there is no coming-soon text", async () => {
+    loggedIn();
+    const api = mockApi({
+      "GET /api/v1/artworks/blue": { body: { ...ARTWORK, in_wishlist: true } },
+      "DELETE /api/v1/me/wishlist/w-1": { status: 204 },
+    });
+    const user = userEvent.setup();
+    const { container } = render(<ArtworkPage />);
+    await user.click(await screen.findByRole("button", { name: "Remove from wishlist" }));
+    expect(await screen.findByRole("button", { name: "Add to wishlist" })).toBeInTheDocument();
+    expect(api.calls("DELETE /api/v1/me/wishlist/w-1")).toHaveLength(1);
+    expect(container).not.toHaveTextContent(/wishlist is coming soon/i);
+  });
+});

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import ArtImage from "@/components/ArtImage";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import GatedAction from "@/components/GatedAction";
+import WishlistButton from "@/components/WishlistButton";
 import SiteHeader from "@/components/home/SiteHeader";
 import { getAccessToken, initSession } from "@/lib/auth-api";
 import { unavailableLabel } from "@/lib/availability";
@@ -43,7 +44,6 @@ export default function ArtworkPage() {
   const [state, setState] = useState("loading"); // loading | ok | login | notfound | error
   const [active, setActive] = useState(0);
   const [zooming, setZooming] = useState(false);
-  const [note, setNote] = useState("");
   const [loggedIn, setLoggedIn] = useState(false);
 
   useEffect(() => {
@@ -226,14 +226,8 @@ export default function ArtworkPage() {
             </div>
           )}
 
-          {/* The wishlist is not in the backend yet: a gated placeholder. */}
-          <div className="mt-8 flex flex-wrap gap-3">
-            <GatedAction
-              className={`${pill} border border-border-strong`}
-              onAllowed={() => setNote("Wishlist is coming soon.")}
-            >
-              Add to wishlist
-            </GatedAction>
+          <div className="mt-8 flex flex-wrap items-start gap-3">
+            <WishlistButton artwork={a} variant="pill" />
             <GatedAction
               className={`${pill} border border-border-strong`}
               onAllowed={() => router.push("/gallery")}
@@ -241,11 +235,6 @@ export default function ArtworkPage() {
               View in VR gallery
             </GatedAction>
           </div>
-          {note && (
-            <p role="status" className="mt-3 text-sm text-muted-foreground">
-              {note}
-            </p>
-          )}
           {!loggedIn && (
             <p className="mt-3 text-sm text-muted-foreground">
               <Link href={loginPath(pathname)} className="underline">

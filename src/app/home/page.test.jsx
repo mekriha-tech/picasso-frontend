@@ -1,4 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "./page";
 import { ARTIST_ME, loggedIn, mockApi, resetSession } from "@/test/api-mock";
@@ -37,5 +38,75 @@ describe("home page", () => {
 
     expect(container).not.toHaveTextContent(/picasso/i);
     expect(container).not.toHaveTextContent(/finds its audience/i);
+  });
+});
+
+describe("wishlist tab", () => {
+  const card = (id, over = {}) => ({ id, slug: id, title: `Work ${id}`, listing_type: "display", artist: { slug: "e", display_name: "E" }, ...over });
+  const base = (wishlist) => ({
+    "GET /api/v1/auth/me": { body: ARTIST_ME },
+    "GET /api/v1/artworks/featured": { body: { sale: [], auction: [], display: [] } },
+    "GET /api/v1/artworks": { body: { items: [card("a", { in_wishlist: true }), card("b")], next_cursor: null } },
+    "GET /api/v1/artists": { body: { items: [], next_cursor: null } },
+    "GET /api/v1/me/wishlist": wishlist,
+  });
+
+  it("shows hearts from the catalogue, and has no dead tab or coming-soon text", async () => {
+    mockApi(base({ body: { items: [], next_cursor: null } }));
+    const { container } = render(<HomePage />);
+    const newest = await screen.findByRole("region", { name: "Artworks" });
+    expect(within(newest).getAllByRole("button", { name: "Remove from wishlist" })).toHaveLength(1);
+    expect(within(newest).getAllByRole("button", { name: "Add to wishlist" })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: /Recently Viewed|Wishlists Preview/ })).not.toBeInTheDocument();
+    expect(container).not.toHaveTextContent(/wishlist is coming soon/i);
+  });
+
+  it("lists the wishlist, and an un-hearted work leaves it", async () => {
+    mockApi({ ...base({ body: { items: [card("a", { in_wishlist: true }), card("c", { in_wishlist: true })], next_cursor: null } }), "DELETE /api/v1/me/wishlist/c": { status: 204 } });
+    const user = userEvent.setup();
+    render(<HomePage />);
+    await screen.findByRole("region", { name: "Artworks" });
+    await user.click(screen.getByRole("button", { name: "Wishlist" }));
+    const rail = await screen.findByRole("region", { name: "Wishlist" });
+    expect(within(rail).getByText("Work c")).toBeInTheDocument();
+    await user.click(within(rail).getAllByRole("button", { name: "Remove from wishlist" })[1]);
+    await waitFor(() => expect(within(rail).queryByText("Work c")).not.toBeInTheDocument());
+    expect(within(rail).getByText("Work a")).toBeInTheDocument();
+  });
+
+  it("has an empty state", async () => {
+    mockApi(base({ body: { items: [], next_cursor: null } }));
+    const user = userEvent.setup();
+    render(<HomePage />);
+    await screen.findByRole("region", { name: "Artworks" });
+    await user.click(screen.getByRole("button", { name: "Wishlist" }));
+    expect(await screen.findByText(/Your wishlist is empty/)).toBeInTheDocument();
+  });
+
+  it("says so when the wishlist cannot be loaded", async () => {
+    mockApi(base({ status: 500, body: { detail: "Something broke" } }));
+    const user = userEvent.setup();
+    render(<HomePage />);
+    await screen.findByRole("region", { name: "Artworks" });
+    await user.click(screen.getByRole("button", { name: "Wishlist" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something broke");
+  });
+});
+
+describe("heart failure on a card", () => {
+  it("rolls back and shows the quiet message under the card, not over the rail", async () => {
+    mockApi({
+      "GET /api/v1/auth/me": { body: ARTIST_ME },
+      "GET /api/v1/artworks/featured": { body: { sale: [], auction: [], display: [] } },
+      "GET /api/v1/artworks": { body: { items: [{ id: "a", slug: "a", title: "Work a", listing_type: "display", artist: { slug: "e", display_name: "E" } }], next_cursor: null } },
+      "GET /api/v1/artists": { body: { items: [], next_cursor: null } },
+      "POST /api/v1/me/wishlist/a": { status: 500, body: { detail: "boom" } },
+    });
+    const user = userEvent.setup();
+    render(<HomePage />);
+    const rail = await screen.findByRole("region", { name: "Artworks" });
+    await user.click(within(rail).getByRole("button", { name: "Add to wishlist" }));
+    expect(await within(rail).findByText("Couldn’t update your wishlist. Please try again.")).toBeInTheDocument();
+    expect(within(rail).getByRole("button", { name: "Add to wishlist" })).toHaveAttribute("aria-pressed", "false");
   });
 });
