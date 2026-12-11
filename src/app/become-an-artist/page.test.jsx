@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ArtistRequestLink from "@/components/ArtistRequestLink";
 import BecomeAnArtistPage from "./page";
-import { ARTIST_ME, BUYER_ME, loggedIn, mockApi, resetSession } from "@/test/api-mock";
+import { ARTIST_ME, BUYER_ME, imageFile, loggedIn, mockApi, mockUploads, resetSession } from "@/test/api-mock";
 
 const nav = vi.hoisted(() => {
   const router = { replace: vi.fn(), push: vi.fn() };
@@ -246,5 +246,129 @@ describe("account menu after approval", () => {
     expect(await screen.findByRole("link", { name: "Studio" })).toHaveAttribute("href", "/studio");
     await user.click(screen.getByRole("button", { name: "Account menu" }));
     expect(await screen.findByRole("link", { name: "Artist Studio" })).toBeInTheDocument();
+  });
+});
+
+describe("work photos (optional, up to two)", () => {
+  const SLOT = (n) => `${APP}/works/${n}`;
+  const saved = (n, over = {}) => ({ slot_index: n, title: "", year: null, medium: null, dimensions: null, image_url: `https://cdn.example/${n}.webp`, preview_url: `https://cdn.example/${n}-p.webp`, ...over });
+  const routes = (extra = {}) => ({
+    [ME]: { body: COLLECTOR },
+    [GET_APP]: NONE,
+    [SAVE]: { body: { id: "a-1", status: "draft" } },
+    [`PUT ${SLOT(0)}`]: { body: saved(0) },
+    [`PUT ${SLOT(1)}`]: { body: saved(1) },
+    [SUBMIT]: { body: submitted() },
+    ...extra,
+  });
+  beforeEach(() => {
+    let n = 0;
+    URL.createObjectURL = vi.fn(() => `blob:${++n}`);
+    URL.revokeObjectURL = vi.fn();
+    loggedIn();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const pick = (user, n, file) => user.upload(document.getElementById(`ar-work-${n - 1}`), file);
+  const send = (user) => user.click(screen.getByRole("button", { name: "Send request" }));
+
+  async function open(extra) {
+    const api = mockApi(routes(extra));
+    render(<BecomeAnArtistPage />);
+    const user = userEvent.setup();
+    await screen.findByLabelText("Display name");
+    await user.type(screen.getByLabelText("Phone number"), "9876543210");
+    return { api, user };
+  }
+
+  it("sends with no works at all", async () => {
+    const xhr = mockUploads(() => ({ body: saved(0) }));
+    const { api, user } = await open();
+    await send(user);
+    expect(await screen.findByText("Waiting for review")).toBeInTheDocument();
+    expect(xhr.requests).toHaveLength(0);
+    expect(api.calls(`PUT ${SLOT(0)}`)).toHaveLength(0);
+  });
+
+  it("previews a picked photo, requires a title, then saves, uploads, titles and submits", async () => {
+    const xhr = mockUploads(() => ({ status: 200, body: saved(0), progress: [0.5] }));
+    const { api, user } = await open();
+    await pick(user, 1, imageFile("a.jpg"));
+    expect(screen.getByRole("img", { name: "Preview of work 1" })).toHaveAttribute("src", "blob:1");
+
+    await send(user);
+    expect(screen.getByText("Give this work a title.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Title of work 1")).toHaveFocus();
+    expect(api.calls(SAVE)).toHaveLength(0);
+
+    await user.type(screen.getByLabelText("Title of work 1"), "Blue Hill");
+    await send(user);
+    expect(await screen.findByText("Waiting for review")).toBeInTheDocument();
+    expect(xhr.requests).toHaveLength(1);
+    expect(xhr.requests[0]).toMatchObject({ method: "POST", url: `${SLOT(0)}/image` });
+    expect(xhr.requests[0].file.name).toBe("a.jpg");
+    expect(api.calls(`PUT ${SLOT(0)}`)[0].body).toEqual({ title: "Blue Hill" });
+    const order = api.all().map((c) => c.key);
+    expect(order.indexOf(SAVE)).toBeLessThan(order.indexOf(`PUT ${SLOT(0)}`));
+    expect(order.indexOf(`PUT ${SLOT(0)}`)).toBeLessThan(order.indexOf(SUBMIT));
+  });
+
+  it("shows why a photo is refused before it leaves the browser", async () => {
+    const xhr = mockUploads(() => ({ body: saved(0) }));
+    const { user } = await open();
+    const big = imageFile("big.jpg", "image/jpeg", 16 * 1024 * 1024);
+    await pick(user, 1, big);
+    expect(screen.getByRole("alert")).toHaveTextContent("Image is too large. The maximum size is 15 MB.");
+    expect(screen.queryByRole("img", { name: /Preview/ })).not.toBeInTheDocument();
+    expect(xhr.requests).toHaveLength(0);
+  });
+
+  it("does not submit when an upload fails, shows the server's words, and retries only that photo", async () => {
+    let attempt = 0;
+    const xhr = mockUploads((req) =>
+      req.url.includes("/1/") && attempt++ === 0
+        ? { status: 413, body: { detail: "Image dimensions are too large. The maximum is 40 megapixels." } }
+        : { body: saved(req.url.includes("/1/") ? 1 : 0) },
+    );
+    const { api, user } = await open();
+    await pick(user, 1, imageFile("a.jpg"));
+    await pick(user, 2, imageFile("b.jpg"));
+    await user.type(screen.getByLabelText("Title of work 1"), "One");
+    await user.type(screen.getByLabelText("Title of work 2"), "Two");
+    await send(user);
+    expect(await screen.findByText("Image dimensions are too large. The maximum is 40 megapixels.")).toBeInTheDocument();
+    expect(screen.getByText(/A photo didn’t upload/)).toBeInTheDocument();
+    expect(api.calls(SUBMIT)).toHaveLength(0);
+
+    await send(user);
+    expect(await screen.findByText("Waiting for review")).toBeInTheDocument();
+    expect(xhr.requests.map((r) => r.url)).toEqual([`${SLOT(0)}/image`, `${SLOT(1)}/image`, `${SLOT(1)}/image`]);
+  });
+
+  it("removes a picked photo without calling the server", async () => {
+    mockUploads(() => ({ body: saved(0) }));
+    const { api, user } = await open();
+    await pick(user, 1, imageFile());
+    await user.click(screen.getByRole("button", { name: "Remove work 1" }));
+    expect(screen.queryByRole("img", { name: /Preview/ })).not.toBeInTheDocument();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:1");
+    expect(api.all().filter((c) => c.method === "DELETE")).toHaveLength(0);
+  });
+
+  it("shows a draft's saved photos, and removing one deletes it on the server", async () => {
+    const draft = { ...submitted(), status: "draft", works: [saved(1, { title: "Old one" })] };
+    const { api, user } = await open({ [GET_APP]: { body: draft }, [`DELETE ${SLOT(1)}/image`]: { status: 204 } });
+    expect(screen.getByRole("img", { name: "Preview of Old one" })).toHaveAttribute("src", "https://cdn.example/1-p.webp");
+    expect(screen.getByLabelText("Title of work 2")).toHaveValue("Old one");
+    await user.click(screen.getByRole("button", { name: "Remove work 2" }));
+    await waitFor(() => expect(screen.queryByRole("img", { name: /Preview/ })).not.toBeInTheDocument());
+    expect(api.calls(`DELETE ${SLOT(1)}/image`)).toHaveLength(1);
+  });
+
+  it("shows the sent works on the confirmation", async () => {
+    mockUploads(() => ({ body: saved(0) }));
+    const { user } = await open({ [SUBMIT]: { body: submitted({ works: [saved(0, { title: "Blue Hill" })] }) } });
+    await send(user);
+    expect(await screen.findByRole("img", { name: "Blue Hill" })).toHaveAttribute("src", "https://cdn.example/0-p.webp");
   });
 });
