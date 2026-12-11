@@ -38,10 +38,11 @@ describe("artist menu", () => {
         ["View my public page", "/artists/elena-frost"],
         ["Password", "/account/password"],
         ["My orders", "/orders"],
+        ["My wishlist", "/wishlist"],
       ]),
     );
     expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
-    expect(screen.queryByText(/soon|wishlist|order history|settings|stats/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/soon|order history|settings|stats/i)).not.toBeInTheDocument();
   });
 
   it("leaves the public page entry out when the profile cannot be read", async () => {
@@ -101,9 +102,19 @@ describe("non-artist menu", () => {
     expect(screen.queryByRole("link", { name: /studio|artworks|profile|public page/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Password" })).toHaveAttribute("href", "/account/password");
     expect(screen.getByRole("link", { name: "My orders" })).toHaveAttribute("href", "/orders");
+    expect(screen.getByRole("link", { name: "My wishlist" })).toHaveAttribute("href", "/wishlist");
     await user.click(screen.getByRole("button", { name: "Logout" }));
     expect(onSignOut).toHaveBeenCalled();
     expect(api.fn).not.toHaveBeenCalled();
+  });
+});
+
+describe("admin menu", () => {
+  it("has My wishlist too", async () => {
+    const user = userEvent.setup();
+    render(<HomeHeader user={{ ...BUYER_ME, is_admin: true }} onSearch={vi.fn()} onSignOut={vi.fn()} />);
+    await open(user);
+    expect(screen.getByRole("link", { name: "My wishlist" })).toHaveAttribute("href", "/wishlist");
   });
 });
 

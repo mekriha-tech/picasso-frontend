@@ -61,12 +61,13 @@ export function Rail({ children, label }) {
   );
 }
 
-export function RailCard({ artwork, onWishlistChange }) {
+// `className` sets the width: the default fits a horizontal rail, pass "w-full" inside a grid.
+export function RailCard({ artwork, onWishlistChange, className = "w-56 shrink-0 snap-start md:w-60" }) {
   const [wishNote, setWishNote] = useState("");
   const price = formatINR(artwork.price ?? artwork.sold_price);
   const tag = unavailableLabel(artwork) ?? TAGS[artwork.listing_type] ?? artwork.badge;
   return (
-    <article className="w-56 shrink-0 snap-start md:w-60">
+    <article className={className}>
       <Link href={`/artworks/${artwork.slug}`} className="relative block aspect-[4/5] overflow-hidden rounded-md bg-card">
         <ArtImage src={cardImage(artwork)} alt={artwork.title} className="h-full w-full object-cover bg-card!" />
         <span className="absolute left-2 top-2 rounded bg-brand px-2 py-0.5 text-xs text-brand-foreground">
