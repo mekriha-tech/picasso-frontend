@@ -72,6 +72,7 @@ export default function AccountMenu({ user, onSignOut }) {
   // For everyone, whichever way they sign in.
   links.push({ href: "/orders", label: "My orders" });
   links.push({ href: "/wishlist", label: "My wishlist" });
+  links.push({ href: "/questions", label: "Ask a question" });
   links.push({ href: "/account/password", label: "Password" });
 
   return (

@@ -240,6 +240,10 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
             >
               View in VR gallery
             </GatedAction>
+            {/* The questions page sends a signed-out visitor to log in and back. */}
+            <Link href={`/questions?artwork=${encodeURIComponent(a.slug)}`} className={`${pill} border border-border-strong`}>
+              Ask about this artwork
+            </Link>
           </div>
           {!loggedIn && (
             <p className="mt-3 text-sm text-muted-foreground">

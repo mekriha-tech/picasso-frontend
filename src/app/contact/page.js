@@ -14,6 +14,13 @@ export default function ContactPage() {
 
       <Part title="Get in touch">
         <Contact lead="To reach the Canvico team, " />
+        <p>
+          Signed in? You can also{" "}
+          <Link href="/questions" className="underline underline-offset-2">
+            ask a question
+          </Link>{" "}
+          on the site and read the reply there.
+        </p>
       </Part>
 
       <Part title="What to include">

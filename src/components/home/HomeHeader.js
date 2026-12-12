@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import AccountMenu from "@/components/home/AccountMenu";
+import NotificationBell from "@/components/NotificationBell";
 import Logo from "@/components/Logo";
 
 const EXPLORE = [{ label: "Artworks" }, { label: "Upcoming Exhibition" }, { label: "VR Gallery", href: "/gallery" }];
@@ -53,7 +54,12 @@ export default function HomeHeader({ user, onSearch, onSignOut }) {
         </form>
 
         <div className="flex items-center gap-3">
-          {user && <AccountMenu user={user} onSignOut={onSignOut} />}
+          {user && (
+            <>
+              <NotificationBell />
+              <AccountMenu user={user} onSignOut={onSignOut} />
+            </>
+          )}
         </div>
       </div>
     </header>

@@ -103,9 +103,12 @@ describe("non-artist menu", () => {
     expect(screen.getByRole("link", { name: "Password" })).toHaveAttribute("href", "/account/password");
     expect(screen.getByRole("link", { name: "My orders" })).toHaveAttribute("href", "/orders");
     expect(screen.getByRole("link", { name: "My wishlist" })).toHaveAttribute("href", "/wishlist");
+    expect(screen.getByRole("link", { name: "Ask a question" })).toHaveAttribute("href", "/questions");
+    expect(screen.getByRole("link", { name: "Notifications" })).toHaveAttribute("href", "/notifications");
     await user.click(screen.getByRole("button", { name: "Logout" }));
     expect(onSignOut).toHaveBeenCalled();
-    expect(api.fn).not.toHaveBeenCalled();
+    // Only the bell asks for anything: no artist profile is read for a collector.
+    expect(api.fn.mock.calls.filter(([url]) => !String(url).includes("/me/notifications"))).toEqual([]);
   });
 });
 
