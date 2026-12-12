@@ -33,8 +33,8 @@ export default async function LandingPage() {
           }
         />
         <section className="mx-auto max-w-6xl px-6 py-24">
-          <h1 className="max-w-2xl text-5xl font-medium leading-tight tracking-tight">
-            Original art, shown online and in a virtual gallery.
+          <h1 className="max-w-2xl text-balance text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
+            Experience original art in a VR gallery. Discover and buy artwork that moves you.
           </h1>
           <p className="mt-6 max-w-xl text-muted-foreground">
             Canvico is an online gallery of original art and the artists who make it. Browse a selection below. Create a free account to see the full collection and enter the gallery.

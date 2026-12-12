@@ -1,6 +1,6 @@
 # Canvico
 
-> Canvico is an online gallery of original art and the artists who make it. Visitors can look at paintings, read about the artists, get original work (shipped within India) and walk through a virtual 3D gallery. Prices are in Indian rupees (INR).
+> Experience original art in a VR gallery. Discover and buy artwork that moves you. Canvico is an online gallery of original art and the artists who make it. Visitors can look at paintings, read about the artists, get original work (shipped within India) and walk through a virtual 3D gallery. Prices are in Indian rupees (INR).
 
 Each artwork page gives the title, artist, medium, year, size, category, a description, the price or "Sold", and photos. Each artist page gives a name, medium, a statement and a list of their works. Artists are approved by Canvico before they can show work.
 

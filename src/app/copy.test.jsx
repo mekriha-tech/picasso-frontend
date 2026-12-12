@@ -7,8 +7,9 @@ import VrPreview from "@/components/home/VrPreview";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }));
 
-// Canvico has no auctions, bidding or buying: its copy must not say it does.
-const CLAIMS = /auction|\bbid|\bbuy|\bcollect,/i;
+// Canvico has no auctions or bidding: its copy must not say it does. (Buying is real since the
+// checkout shipped, and the headline says so.)
+const CLAIMS = /auction|\bbid|\bcollect,/i;
 
 describe("honest copy", () => {
   it("makes no such claim in the page title or description", () => {
