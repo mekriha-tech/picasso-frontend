@@ -1,3 +1,4 @@
+import { getPublicGallery } from "@/lib/catalogue-server";
 import GalleryView from "./GalleryView";
 
 export const metadata = {
@@ -6,6 +7,6 @@ export const metadata = {
   alternates: { canonical: "/gallery" },
 };
 
-export default function GalleryPage() {
-  return <GalleryView />;
+export default async function GalleryPage() {
+  return <GalleryView initial={await getPublicGallery()} />;
 }

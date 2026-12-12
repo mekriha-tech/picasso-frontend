@@ -59,3 +59,12 @@ export async function getSitemapData() {
   }
   return { artworks: [...works.values()], artists: artists?.items ?? [] };
 }
+
+// The gallery page as a guest sees it: the list, and the first (open) gallery. Empty when there
+// are no galleries yet or the API cannot be reached; the page then shows its built-in gallery.
+export async function getPublicGallery() {
+  const list = await fetchPublic("/api/v1/exhibitions");
+  const items = list?.items ?? [];
+  const detail = items[0] ? await fetchPublic(`/api/v1/exhibitions/${encodeURIComponent(items[0].slug)}`) : null;
+  return { items, detail };
+}
