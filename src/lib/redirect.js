@@ -1,7 +1,7 @@
 export const DEFAULT_AFTER_LOGIN = "/home";
 
 // Only same-site relative paths are accepted, so ?next= can't be used as an open redirect.
-function safeNext(raw) {
+export function safeNext(raw) {
   if (typeof raw !== "string") return null;
   if (raw === "/" || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return null;
   return raw;

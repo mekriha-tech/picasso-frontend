@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-const PRIVATE = ["login", "signup", "account", "change-password", "orders", "wishlist", "become-an-artist", "dashboard", "home", "studio"];
+const PRIVATE = ["login", "signup", "account", "change-password", "orders", "wishlist", "notifications", "questions", "become-an-artist", "dashboard", "home", "studio"];
 
 describe("private pages are kept out of search results", () => {
   it.each(PRIVATE)("/%s", async (route) => {

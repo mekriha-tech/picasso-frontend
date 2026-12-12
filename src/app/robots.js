@@ -31,6 +31,8 @@ export const PRIVATE_PATHS = [
   "/change-password",
   "/orders",
   "/wishlist",
+  "/notifications",
+  "/questions",
   "/studio",
   "/dashboard",
   "/home",

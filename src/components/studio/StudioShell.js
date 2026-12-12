@@ -5,6 +5,7 @@ import Logo from "@/components/Logo";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
+import NotificationBell from "@/components/NotificationBell";
 import { clearAccessToken, loadCurrentUser, logout } from "@/lib/auth-api";
 import { loginPath } from "@/lib/redirect";
 import { STUDIO_NAV } from "@/lib/studio-nav";
@@ -94,6 +95,7 @@ export default function StudioShell({ children }) {
               <Logo className="h-8 sm:h-11" /> <span className="text-muted-foreground">Studio</span>
             </Link>
             <div className="flex items-center gap-1 whitespace-nowrap text-sm sm:gap-3">
+              <NotificationBell refreshKey={pathname} />
               {/* At every width: it is the way back to the public site. */}
               <Link href="/home" className="flex min-h-11 items-center px-2 text-muted-foreground hover:text-foreground">
                 View site

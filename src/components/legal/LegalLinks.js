@@ -22,6 +22,9 @@ export default function LegalLinks({ className = "" }) {
       <Link href="/contact" className={link}>
         Contact
       </Link>
+      <Link href="/questions" className={link}>
+        Ask a question
+      </Link>
       <ArtistRequestLink />
     </nav>
   );

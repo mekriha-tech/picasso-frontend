@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AccountMenu from "@/components/home/AccountMenu";
+import NotificationBell from "@/components/NotificationBell";
 import Logo from "@/components/Logo";
 import { clearAccessToken, loadCurrentUser, logout } from "@/lib/auth-api";
 import useFreshUser from "@/lib/useFreshUser";
@@ -47,7 +48,14 @@ export default function SiteHeader({ right, guest = null }) {
         </Link>
         <div className="flex items-center gap-4 text-sm">
           {right}
-          {user ? <AccountMenu user={user} onSignOut={signOut} /> : guest}
+          {user ? (
+            <>
+              <NotificationBell />
+              <AccountMenu user={user} onSignOut={signOut} />
+            </>
+          ) : (
+            guest
+          )}
         </div>
       </div>
     </header>

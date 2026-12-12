@@ -263,6 +263,10 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
             <Link href="/gallery" className={`${pill} border border-border-strong`}>
               View in VR gallery
             </Link>
+            {/* The questions page sends a signed-out visitor to log in and back. */}
+            <Link href={`/questions?artwork=${encodeURIComponent(a.slug)}`} className={`${pill} border border-border-strong`}>
+              Ask about this artwork
+            </Link>
           </div>
         </div>
       </div>
