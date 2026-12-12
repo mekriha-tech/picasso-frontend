@@ -2,9 +2,7 @@
 // structured data. Set SITE_URL to override it (preview deploys, staging); Railway's own address
 // is only a fallback for builds that have no SITE_URL. Production builds default to the real domain.
 export const SITE_NAME = "Canvico";
-export const SITE_TAGLINE = "Original art, shown online and in a virtual gallery.";
-export const SITE_DESCRIPTION =
-  "Canvico is an online gallery of original art and the artists who make it. Browse paintings, meet the artists and see their original work in a virtual gallery.";
+export const SITE_DESCRIPTION = "Experience original art in a VR gallery. Discover and buy artwork that moves you.";
 
 function resolveSiteUrl() {
   const fromEnv =
