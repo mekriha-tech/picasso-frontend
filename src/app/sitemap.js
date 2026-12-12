@@ -3,7 +3,7 @@ import { absoluteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
 
-const STATIC_PAGES = ["/", "/artists", "/privacy", "/terms", "/refunds", "/shipping", "/contact"];
+const STATIC_PAGES = ["/", "/gallery", "/artists", "/privacy", "/terms", "/refunds", "/shipping", "/contact"];
 
 // lastModified is left out on purpose: the public API does not return an updated-at time, and a
 // made-up date is worse than none. Artworks and artists are only what a logged-out visitor can

@@ -9,6 +9,7 @@ The public preview shows a selection of the newest and featured works. Logging i
 ## Main pages
 
 - [Home](https://canvico.com/): the gallery front page and a first look at the work
+- [VR gallery](https://canvico.com/gallery): walk through the virtual gallery, no account needed
 - [Artists](https://canvico.com/artists): the artists on Canvico
 - Artwork pages: https://canvico.com/artworks/{slug} (linked from the home page and artist pages)
 - Artist pages: https://canvico.com/artists/{slug}
