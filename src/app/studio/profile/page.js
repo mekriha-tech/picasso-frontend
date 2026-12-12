@@ -4,18 +4,24 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import PhotoUploader from "@/components/studio/PhotoUploader";
 import ProfileForm from "@/components/studio/ProfileForm";
+import { hasPublicWork } from "@/lib/artist-self";
 import { errorMessage } from "@/lib/errors";
-import { getMyProfile } from "@/lib/studio-api";
+import { getMyProfile, getStudioOverview } from "@/lib/studio-api";
 
 export default function StudioProfilePage() {
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState(null);
+  const [isPublic, setIsPublic] = useState(false);
 
   useEffect(() => {
     let live = true;
     getMyProfile()
       .then((p) => live && setProfile(p))
       .catch((err) => live && setError(errorMessage(err)));
+    // Without an approved work there is no public page yet; if this fails, leave the link out.
+    getStudioOverview()
+      .then((o) => live && setIsPublic(hasPublicWork(o.by_status)))
+      .catch(() => {});
     return () => {
       live = false;
     };
@@ -34,7 +40,7 @@ export default function StudioProfilePage() {
     <div className="space-y-8 rounded-2xl bg-card p-5 sm:p-8">
       <div>
         <h1 className="text-2xl font-medium tracking-tight">Profile</h1>
-        {profile.slug && (
+        {isPublic && profile.slug && (
           <p className="mt-1 text-sm text-muted-foreground">
             Public page:{" "}
             <Link href={`/artists/${profile.slug}`} className="underline">
