@@ -36,7 +36,6 @@ export const PRIVATE_PATHS = [
   "/studio",
   "/dashboard",
   "/home",
-  "/gallery",
   "/become-an-artist",
   "/artworks/*/checkout",
 ];

@@ -5,7 +5,6 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ArtImage from "@/components/ArtImage";
 import ArtworkViewer from "@/components/ArtworkViewer";
-import GatedAction from "@/components/GatedAction";
 import WishlistButton from "@/components/WishlistButton";
 import SiteHeader from "@/components/home/SiteHeader";
 import { getAccessToken, hasSessionHint, initSession, loadCurrentUser } from "@/lib/auth-api";
@@ -261,25 +260,14 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
 
           <div className="mt-8 flex flex-wrap items-start gap-3">
             <WishlistButton artwork={a} variant="pill" />
-            <GatedAction
-              className={`${pill} border border-border-strong`}
-              onAllowed={() => router.push("/gallery")}
-            >
+            <Link href="/gallery" className={`${pill} border border-border-strong`}>
               View in VR gallery
-            </GatedAction>
+            </Link>
             {/* The questions page sends a signed-out visitor to log in and back. */}
             <Link href={`/questions?artwork=${encodeURIComponent(a.slug)}`} className={`${pill} border border-border-strong`}>
               Ask about this artwork
             </Link>
           </div>
-          {!loggedIn && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              <Link href={loginPath(pathname)} className="underline">
-                Log in
-              </Link>{" "}
-              to enter the VR gallery.
-            </p>
-          )}
         </div>
       </div>
     );

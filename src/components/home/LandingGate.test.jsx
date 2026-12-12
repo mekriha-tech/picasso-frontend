@@ -38,7 +38,7 @@ afterEach(() => {
 describe("landing page", () => {
   it("is still rendered on the server, with nothing hidden", async () => {
     const html = renderToString(await LandingPage());
-    expect(html).toContain("Join Canvico");
+    expect(html).toContain("Enter Gallery");
     expect(html).toContain("Log in to see more");
     expect(html).not.toMatch(/data-restoring=/);
   });

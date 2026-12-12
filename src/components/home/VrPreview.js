@@ -9,7 +9,7 @@ export default function VrPreview({ cta, works = [] }) {
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Virtual gallery</p>
           <h2 className="mt-3 text-3xl font-medium tracking-tight">Walk through the gallery</h2>
           <p className="mt-4 text-muted-foreground">
-            Step inside a virtual exhibition and see the work at scale. Log in to enter.
+            Step inside a virtual exhibition and see the work at scale.
           </p>
           <div className="mt-6">{cta}</div>
         </div>
