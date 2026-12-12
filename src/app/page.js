@@ -2,7 +2,6 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import LegalLinks from "@/components/legal/LegalLinks";
 import ArtworkCard from "@/components/ArtworkCard";
-import GatedAction from "@/components/GatedAction";
 import LandingGate from "@/components/home/LandingGate";
 import SiteHeader from "@/components/home/SiteHeader";
 import VrPreview from "@/components/home/VrPreview";
@@ -37,9 +36,8 @@ export default async function LandingPage() {
             Experience original art in a VR gallery. Discover and buy artwork that moves you.
           </h1>
           <p className="mt-6 max-w-xl text-muted-foreground">
-            Canvico is an online gallery of original art and the artists who make it. Browse a selection below. Create a free account to see the full collection and enter the gallery.
+            Canvico is an online gallery of original art and the artists who make it. Browse a selection below. Create a free account to see the full collection.
           </p>
-          {/* The gallery page sends a guest to log in (or sign up) and back to the gallery. */}
           <Link href="/gallery" className={`${btn} mt-8 inline-block`}>
             Enter Gallery
           </Link>
@@ -64,7 +62,14 @@ export default async function LandingPage() {
           </div>
         </section>
 
-        <VrPreview works={items} cta={<GatedAction className={btn}>Enter the gallery</GatedAction>} />
+        <VrPreview
+          works={items}
+          cta={
+            <Link href="/gallery" className={`${btn} inline-block`}>
+              Enter the gallery
+            </Link>
+          }
+        />
         <footer className="flex flex-col items-center gap-3 border-t border-border py-8 text-xs text-muted-foreground">
           <Logo className="h-10" sizes="94px" />
           <LegalLinks className="justify-center" />
