@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { VR_GALLERY } from "@/lib/vr-gallery";
 
@@ -34,7 +35,9 @@ function inertAround(node) {
 //
 // Full screen here is a fixed overlay over the whole screen (100dvh). The iframe is not moved or
 // re-created, only its container is restyled, so the visitor keeps their place in the gallery.
-export default function VrGallery({ title = VR_GALLERY.title, url = VR_GALLERY.url }) {
+//
+// `loginHref` is set for guests: the overlay then carries the page's login prompt, which it covers.
+export default function VrGallery({ title = VR_GALLERY.title, url = VR_GALLERY.url, loginHref = null }) {
   // Read from the browser, so false on the server and until hydrated; the answer never changes.
   const needsButton = useSyncExternalStore(subscribeNever, viewerLacksFullscreenButton, () => false);
   const [open, setOpen] = useState(false);
@@ -80,12 +83,21 @@ export default function VrGallery({ title = VR_GALLERY.title, url = VR_GALLERY.u
         >
           {open && (
             <div className="flex shrink-0 items-center justify-between gap-3 bg-neutral-950 pb-1 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.25rem,env(safe-area-inset-top))] text-white">
-              <p className="truncate text-sm">{title}</p>
+              {/* On a narrow screen the login button takes the title's place. */}
+              <p className={`min-w-0 flex-1 truncate text-sm ${loginHref ? "hidden sm:block" : ""}`}>{title}</p>
+              {loginHref && (
+                <Link
+                  href={loginHref}
+                  className="flex min-h-11 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground"
+                >
+                  Log in to discover more
+                </Link>
+              )}
               <button
                 ref={closeRef}
                 type="button"
                 onClick={() => setOpen(false)}
-                className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/70 px-5 text-sm font-medium"
+                className="ml-auto flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/70 px-5 text-sm font-medium"
               >
                 <span aria-hidden="true">✕</span> Close
               </button>

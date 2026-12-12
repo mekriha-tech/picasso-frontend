@@ -81,7 +81,18 @@ export default function GalleryView({ initial = { items: [], detail: null } }) {
         }
       />
       <main className="mx-auto max-w-7xl px-6 py-8">
-        <h1 className="mb-6 text-3xl font-semibold tracking-tight md:text-4xl">VR Gallery</h1>
+        {/* The login prompt sits above the gallery, so guests see it without scrolling. */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">VR Gallery</h1>
+          {guest && (
+            <Link
+              href={loginPath("/gallery")}
+              className="inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground"
+            >
+              Log in to discover more
+            </Link>
+          )}
+        </div>
         {selected ? (
           <>
             <h2 className="mb-1 text-xl font-medium">{selected.title}</h2>
@@ -96,19 +107,7 @@ export default function GalleryView({ initial = { items: [], detail: null } }) {
           </>
         ) : (
           // No published gallery yet: the built-in one.
-          <>
-            <VrGallery />
-            {guest && (
-              <p className="mt-8">
-                <Link
-                  href={loginPath("/gallery")}
-                  className="inline-flex min-h-11 items-center rounded-full border border-border-strong px-6 text-sm font-medium"
-                >
-                  Log in to explore more galleries
-                </Link>
-              </p>
-            )}
-          </>
+          <VrGallery loginHref={guest ? loginPath("/gallery") : null} />
         )}
       </main>
     </div>
