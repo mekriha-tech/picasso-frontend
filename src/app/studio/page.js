@@ -4,11 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { StatusBadge } from "@/components/studio/StatusBadge";
 import { useStudioUser } from "@/components/studio/StudioShell";
+import { hasPublicWork } from "@/lib/artist-self";
 import { LISTING_LABELS, STATUS_LABELS } from "@/lib/artwork-status";
 import { getStudioOverview } from "@/lib/studio-api";
-
-// An artist is public only once a work of theirs has been approved (published, reserved or sold).
-const hasPublicWork = (counts) => ["published", "reserved", "sold"].some((s) => counts[s] > 0);
 
 // Moderator-removed works and auctions (not built yet) are only worth a tile when non-zero.
 const visible = (counts, optional) =>

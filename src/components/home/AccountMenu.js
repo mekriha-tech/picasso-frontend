@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { getMyProfile } from "@/lib/studio-api";
+import { getMyPublicSlug } from "@/lib/artist-self";
 
 function initials(name) {
   return String(name ?? "")
@@ -29,12 +29,13 @@ export default function AccountMenu({ user, onSignOut }) {
   const panelId = useId();
   const name = user.full_name || user.email;
 
-  // /auth/me has no public slug; read the artist profile the first time the menu is opened.
+  // /auth/me has no public slug; read it the first time the menu is opened. It stays null, and the
+  // "public page" entry out, until the artist has an approved work.
   useEffect(() => {
     if (!open || !isArtist || slug) return undefined;
     let live = true;
-    getMyProfile()
-      .then((profile) => live && setSlug(profile.slug))
+    getMyPublicSlug()
+      .then((publicSlug) => live && setSlug(publicSlug))
       .catch(() => {
         // Without the slug the "public page" entry is left out; it is retried on the next open.
       });

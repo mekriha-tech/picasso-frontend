@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import CheckoutPage from "./page";
-import { BUYER_ME, loggedIn, mockApi, resetSession } from "@/test/api-mock";
+import { ARTIST_ME, BUYER_ME, loggedIn, mockApi, resetSession } from "@/test/api-mock";
 
 const nav = vi.hoisted(() => {
   const router = { push: vi.fn(), replace: vi.fn() };
@@ -63,5 +63,20 @@ describe("/artworks/[slug]/checkout", () => {
     render(<CheckoutPage />);
     expect(await screen.findByText(/please try again later/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "My orders" })).toHaveAttribute("href", "/orders");
+  });
+});
+
+describe("checkout of your own work", () => {
+  it("shows Own Artwork and no payment form, even when opened directly", async () => {
+    loggedIn();
+    mockApi({
+      "GET /api/v1/auth/me": { body: ARTIST_ME },
+      "GET /api/v1/me/artist-profile": { body: { slug: "e" } },
+      "GET /api/v1/me/notifications": { body: { items: [], unread_count: 0 } },
+      [ART]: { body: WORK },
+    });
+    render(<CheckoutPage />);
+    expect(await screen.findByRole("heading", { name: "Own Artwork" })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 });

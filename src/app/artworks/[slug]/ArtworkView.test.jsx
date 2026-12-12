@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ArtworkPage from "./ArtworkView";
-import { loggedIn, mockApi, resetSession } from "@/test/api-mock";
+import { ARTIST_ME, loggedIn, mockApi, resetSession } from "@/test/api-mock";
 
 const nav = vi.hoisted(() => ({ router: { push: vi.fn(), replace: vi.fn() } }));
 vi.mock("next/navigation", () => ({
@@ -123,5 +123,32 @@ describe("server-rendered markup", () => {
     expect(html).toContain("₹ 16,000");
     expect(html).toContain('alt="Photo 1"');
     expect(html).not.toContain("Loading");
+  });
+});
+
+describe("an artist's own artwork", () => {
+  const SALE = { ...ARTWORK, listing_type: "sale", status: "published", price: "16000.00", images: [], primary_image_url: null };
+  const asArtist = (slug) => {
+    loggedIn();
+    mockApi({
+      "GET /api/v1/artworks/blue": { body: SALE },
+      "GET /api/v1/auth/me": { body: ARTIST_ME },
+      "GET /api/v1/me/artist-profile": { body: { slug } },
+      "GET /api/v1/me/notifications": { body: { items: [], unread_count: 0 } },
+    });
+    render(<ArtworkPage />);
+  };
+
+  it("says Own Artwork instead of offering to buy", async () => {
+    asArtist("e");
+    expect(await screen.findByText("Own Artwork")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Buy now" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Own Artwork" })).not.toBeInTheDocument();
+  });
+
+  it("still lets an artist buy someone else's work", async () => {
+    asArtist("someone-else");
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Buy now" })).toBeEnabled());
+    expect(screen.queryByText("Own Artwork")).not.toBeInTheDocument();
   });
 });
