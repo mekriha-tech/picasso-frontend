@@ -7,6 +7,9 @@ import { useStudioUser } from "@/components/studio/StudioShell";
 import { LISTING_LABELS, STATUS_LABELS } from "@/lib/artwork-status";
 import { getStudioOverview } from "@/lib/studio-api";
 
+// An artist is public only once a work of theirs has been approved (published, reserved or sold).
+const hasPublicWork = (counts) => ["published", "reserved", "sold"].some((s) => counts[s] > 0);
+
 // Moderator-removed works and auctions (not built yet) are only worth a tile when non-zero.
 const visible = (counts, optional) =>
   Object.fromEntries(Object.entries(counts).filter(([key, n]) => n > 0 || !optional.includes(key)));
@@ -52,6 +55,11 @@ export default function StudioOverviewPage() {
         <h1 className="text-2xl font-medium tracking-tight">{first ? `Welcome, ${first}` : "Welcome to your studio"}</h1>
         <p className="mt-2 text-muted-foreground">Manage your artworks and how you appear on Canvico.</p>
       </div>
+      {overview && !hasPublicWork(overview.by_status) && (
+        <p role="status" className="rounded-lg border border-border bg-muted p-4 text-sm">
+          You’ll appear publicly once your first artwork is approved.
+        </p>
+      )}
       <ul className="grid gap-3 sm:grid-cols-2">
         <li>
           <Link href="/studio/artworks" className={card}>
