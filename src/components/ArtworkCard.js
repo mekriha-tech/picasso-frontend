@@ -24,7 +24,7 @@ export default function ArtworkCard({ artwork, href }) {
         </div>
         <div className="text-right text-xs text-muted-foreground">
           <p className="uppercase tracking-wide">{unavailableLabel(artwork) ?? BADGES[artwork.badge] ?? artwork.badge}</p>
-          {price && <p className="mt-0.5 text-sm text-foreground">{price}</p>}
+          {price && <p className="mt-0.5 whitespace-nowrap text-sm text-foreground">{price}</p>}
         </div>
       </div>
     </Link>

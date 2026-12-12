@@ -34,7 +34,7 @@ function inertAround(node) {
 //
 // Full screen here is a fixed overlay over the whole screen (100dvh). The iframe is not moved or
 // re-created, only its container is restyled, so the visitor keeps their place in the gallery.
-export default function VrGallery() {
+export default function VrGallery({ title = VR_GALLERY.title, url = VR_GALLERY.url }) {
   // Read from the browser, so false on the server and until hydrated; the answer never changes.
   const needsButton = useSyncExternalStore(subscribeNever, viewerLacksFullscreenButton, () => false);
   const [open, setOpen] = useState(false);
@@ -73,14 +73,14 @@ export default function VrGallery() {
           ref={stageRef}
           role={open ? "dialog" : undefined}
           aria-modal={open ? "true" : undefined}
-          aria-label={open ? VR_GALLERY.title : undefined}
+          aria-label={open ? title : undefined}
           className={`flex flex-col bg-black ${
             open ? "fixed left-0 top-0 z-50 h-dvh w-screen" : "absolute inset-0 overflow-hidden rounded-lg"
           }`}
         >
           {open && (
             <div className="flex shrink-0 items-center justify-between gap-3 bg-neutral-950 pb-1 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.25rem,env(safe-area-inset-top))] text-white">
-              <p className="truncate text-sm">{VR_GALLERY.title}</p>
+              <p className="truncate text-sm">{title}</p>
               <button
                 ref={closeRef}
                 type="button"
@@ -92,8 +92,8 @@ export default function VrGallery() {
             </div>
           )}
           <iframe
-            src={VR_GALLERY.url}
-            title={VR_GALLERY.title}
+            src={url}
+            title={title}
             className="min-h-0 w-full flex-1 border-0"
             allow="fullscreen; autoplay"
             allowFullScreen
