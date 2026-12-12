@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import GalleryPage, { metadata } from "./page";
@@ -28,7 +28,7 @@ describe("VR gallery with no published galleries", () => {
     const api = mockApi(empty);
     await show();
     expect(screen.getByTitle("Canvico VR Gallery")).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "Log in to explore more galleries" })).toHaveAttribute("href", "/login?next=%2Fgallery");
+    expect(await screen.findByRole("link", { name: "Log in to discover more" })).toHaveAttribute("href", "/login?next=%2Fgallery");
     expect(screen.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/signup?next=%2Fgallery");
     expect(nav.router.replace).not.toHaveBeenCalled();
     expect(api.calls("POST /api/v1/auth/refresh")).toHaveLength(0);
@@ -45,7 +45,7 @@ describe("VR gallery with no published galleries", () => {
     mockApi({ ...empty, ...signedInRoutes });
     await show();
     await waitFor(() => expect(screen.getByRole("link", { name: "← Home" })).toHaveAttribute("href", "/home"));
-    expect(screen.queryByRole("link", { name: "Log in to explore more galleries" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Log in to discover more" })).not.toBeInTheDocument();
   });
 
   it("can be indexed", () => {
@@ -65,6 +65,28 @@ describe("published galleries", () => {
     await show();
     expect(screen.getByTitle("Room one")).toHaveAttribute("src", "https://tour.example/one");
     expect(await screen.findByRole("link", { name: "Log in to enter Room two" })).toHaveAttribute("href", "/login?next=%2Fgallery%3Fg%3Dtwo");
+  });
+
+  it("offers a guest the login with the open gallery, also when it is the only one, and in full screen", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)");
+    mockApi({ [LIST]: { body: { items: [card("one")] } }, "GET /api/v1/exhibitions/one": { body: open("one") } });
+    const user = userEvent.setup();
+    await show();
+    const prompt = await screen.findByRole("link", { name: "Log in to discover more" });
+    expect(prompt).toHaveAttribute("href", "/login?next=%2Fgallery");
+    // Above the viewer.
+    expect(prompt.compareDocumentPosition(screen.getByTitle("Room one")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Full screen" }));
+    const inside = within(screen.getByRole("dialog")).getByRole("link", { name: "Log in to discover more" });
+    expect(inside).toHaveAttribute("href", "/login?next=%2Fgallery");
+  });
+
+  it("shows a signed-in visitor no login prompt on an open gallery", async () => {
+    loggedIn();
+    mockApi({ ...signedInRoutes, [LIST]: { body: { items: [card("one")] } }, "GET /api/v1/exhibitions/one": { body: open("one") } });
+    await show();
+    await waitFor(() => expect(screen.getByRole("link", { name: "← Home" })).toHaveAttribute("href", "/home"));
+    expect(screen.queryByRole("link", { name: "Log in to discover more" })).not.toBeInTheDocument();
   });
 
   it("never asks for a locked gallery, even when its address is opened", async () => {
