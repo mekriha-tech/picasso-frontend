@@ -8,8 +8,9 @@ import ArtworkViewer from "@/components/ArtworkViewer";
 import GatedAction from "@/components/GatedAction";
 import WishlistButton from "@/components/WishlistButton";
 import SiteHeader from "@/components/home/SiteHeader";
-import { getAccessToken, hasSessionHint, initSession } from "@/lib/auth-api";
+import { getAccessToken, hasSessionHint, initSession, loadCurrentUser } from "@/lib/auth-api";
 import { unavailableLabel } from "@/lib/availability";
+import { isOwnArtwork } from "@/lib/artist-self";
 import { getArtwork } from "@/lib/catalogue-api";
 import { formatINR } from "@/lib/format";
 import { loginPath } from "@/lib/redirect";
@@ -48,6 +49,7 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
   const [active, setActive] = useState(0);
   const [zooming, setZooming] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [own, setOwn] = useState(false); // false | "checking" (a signed-in artist) | true
 
   useEffect(() => {
     let live = true;
@@ -71,6 +73,25 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
       live = false;
     };
   }, [slug, initialState]);
+
+  // An artist must not be offered their own work. Visitors and collectors cost no extra request.
+  const artistSlug = artwork?.artist?.slug;
+  useEffect(() => {
+    if (!artistSlug || !hasSessionHint()) return undefined;
+    let live = true;
+    loadCurrentUser()
+      .then(async (user) => {
+        if (!live || !user?.artist_profile_id) return;
+        setOwn("checking");
+        const mine = await isOwnArtwork(user, { artist: { slug: artistSlug } });
+        if (live) setOwn(mine);
+      })
+      // Cannot tell: show Buy. The backend refuses buying your own work anyway.
+      .catch(() => live && setOwn(false));
+    return () => {
+      live = false;
+    };
+  }, [artistSlug]);
 
   let body;
   if (state === "loading") {
@@ -196,16 +217,22 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
           </dl>
 
           {/* Buying: logged-out visitors log in first and come back to the checkout. */}
-          {a.listing_type === "sale" && (!unavailable || a.reserved_by_me) && (
+          {a.listing_type === "sale" && (!unavailable || a.reserved_by_me) && own === true && (
+            <p className="mt-8 flex h-14 w-full items-center justify-center rounded-full border border-border-strong bg-muted text-base font-semibold text-muted-foreground">
+              Own Artwork
+            </p>
+          )}
+          {a.listing_type === "sale" && (!unavailable || a.reserved_by_me) && own !== true && (
             <div className="mt-8">
               <button
                 type="button"
+                disabled={own === "checking"}
                 onClick={async () => {
                   const checkout = `/artworks/${encodeURIComponent(a.slug)}/checkout`;
                   if (!(await initSession())) router.push(loginPath(checkout));
                   else router.push(checkout);
                 }}
-                className="h-14 w-full rounded-full bg-primary text-base font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                className="h-14 w-full rounded-full bg-primary text-base font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
               >
                 {a.reserved_by_me ? "Complete your payment" : "Buy now"}
               </button>

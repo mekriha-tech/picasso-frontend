@@ -11,6 +11,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: nav.push, replace:
 
 const ME = "GET /api/v1/auth/me";
 const PROFILE = "GET /api/v1/me/artist-profile";
+const OVERVIEW = "GET /api/v1/studio/overview";
+const approved = { body: { by_status: { published: 1 } } };
 
 const open = async (user) => user.click(screen.getByRole("button", { name: "Account menu" }));
 const hrefs = () => screen.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")]);
@@ -20,7 +22,7 @@ afterEach(resetSession);
 
 describe("artist menu", () => {
   it("lists the studio entries, the public page and Logout, and nothing unbuilt", async () => {
-    const api = mockApi({ [PROFILE]: { body: { slug: "elena-frost" } } });
+    const api = mockApi({ [OVERVIEW]: approved, [PROFILE]: { body: { slug: "elena-frost" } } });
     const user = userEvent.setup();
     render(<HomeHeader user={ARTIST_ME} onSearch={vi.fn()} onSignOut={vi.fn()} />);
     expect(screen.getByRole("link", { name: "Studio" })).toHaveAttribute("href", "/studio");
@@ -46,7 +48,7 @@ describe("artist menu", () => {
   });
 
   it("leaves the public page entry out when the profile cannot be read", async () => {
-    mockApi({ [PROFILE]: { status: 500, body: { detail: "Boom" } } });
+    mockApi({ [OVERVIEW]: approved, [PROFILE]: { status: 500, body: { detail: "Boom" } } });
     const user = userEvent.setup();
     render(<HomeHeader user={ARTIST_ME} onSearch={vi.fn()} onSignOut={vi.fn()} />);
     await open(user);
@@ -55,7 +57,7 @@ describe("artist menu", () => {
   });
 
   it("works from the keyboard: Enter opens, Tab reaches the entries, Escape returns focus", async () => {
-    mockApi({ [PROFILE]: { body: { slug: "elena-frost" } } });
+    mockApi({ [OVERVIEW]: approved, [PROFILE]: { body: { slug: "elena-frost" } } });
     const user = userEvent.setup();
     render(<HomeHeader user={ARTIST_ME} onSearch={vi.fn()} onSignOut={vi.fn()} />);
     const button = screen.getByRole("button", { name: "Account menu" });
@@ -70,7 +72,7 @@ describe("artist menu", () => {
   });
 
   it("closes on an outside click and when focus tabs away", async () => {
-    mockApi({ [PROFILE]: { body: { slug: "elena-frost" } } });
+    mockApi({ [OVERVIEW]: approved, [PROFILE]: { body: { slug: "elena-frost" } } });
     const user = userEvent.setup();
     render(
       <>
@@ -88,6 +90,18 @@ describe("artist menu", () => {
     screen.getByRole("button", { name: "Logout" }).focus();
     await user.tab();
     expect(button).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("artist with nothing approved yet", () => {
+  it("has no public page entry", async () => {
+    const api = mockApi({ [PROFILE]: { body: { slug: "elena-frost" } }, [OVERVIEW]: { body: { by_status: { draft: 2, pending_review: 1 } } } });
+    const user = userEvent.setup();
+    render(<HomeHeader user={ARTIST_ME} onSearch={vi.fn()} onSignOut={vi.fn()} />);
+    await open(user);
+    await vi.waitFor(() => expect(api.calls(OVERVIEW)).toHaveLength(1));
+    expect(screen.getByRole("link", { name: "Edit profile" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "View my public page" })).not.toBeInTheDocument();
   });
 });
 
@@ -136,7 +150,7 @@ describe("account menu on the other public headers", () => {
     loggedIn();
     mockApi({
       [ME]: { body: ARTIST_ME },
-      [PROFILE]: { body: { slug: "elena-frost" } },
+      [OVERVIEW]: approved, [PROFILE]: { body: { slug: "elena-frost" } },
       "POST /api/v1/auth/logout": { status: 204 },
     });
     const user = userEvent.setup();

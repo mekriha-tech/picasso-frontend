@@ -147,7 +147,7 @@ export function HomeFooter() {
         <div className="max-w-sm">
           <Logo className="h-14" sizes="132px" />
           <p className="mt-2 text-sm text-muted-foreground">
-            Original art, shown online and in a virtual gallery.
+            Experience original art in a VR gallery. Discover and buy artwork that moves you.
           </p>
         </div>
         <div className="flex gap-12 text-sm">
