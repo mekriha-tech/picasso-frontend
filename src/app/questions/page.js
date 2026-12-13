@@ -35,6 +35,20 @@ export default function QuestionsPage() {
     };
   }, [known]);
 
+  // From "Ask about shipping to your country": `ship` is the guessed country code, maybe empty.
+  useEffect(() => {
+    const code = known ? new URLSearchParams(window.location.search).get("ship") : null;
+    if (code === null) return undefined;
+    let live = true;
+    const country = /^[A-Z]{2}$/.test(code) ? new Intl.DisplayNames(["en"], { type: "region" }).of(code) : "";
+    queueMicrotask(() => {
+      if (live) setMessage((m) => m || `Can you ship this artwork to my country? What would it cost?\nCountry: ${country}`);
+    });
+    return () => {
+      live = false;
+    };
+  }, [known]);
+
   const items = [...asked, ...list.orders.filter((q) => !asked.some((a) => a.id === q.id))];
 
   async function send(e) {

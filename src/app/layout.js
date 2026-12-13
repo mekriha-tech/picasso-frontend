@@ -1,6 +1,8 @@
 import "./globals.css";
+import PriceProvider from "@/components/Price";
 import SessionGuard from "@/components/SessionGuard";
 import SiteFooter from "@/components/SiteFooter";
+import { getRates } from "@/lib/rates-server";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 
 // The icons and the social image are the files next to this one (icon.png, opengraph-image.png...).
@@ -13,14 +15,17 @@ export const metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const rates = await getRates();
   return (
     <html lang="en">
       <body>
-        <SessionGuard>
-          {children}
-          <SiteFooter />
-        </SessionGuard>
+        <PriceProvider rates={rates}>
+          <SessionGuard>
+            {children}
+            <SiteFooter />
+          </SessionGuard>
+        </PriceProvider>
       </body>
     </html>
   );

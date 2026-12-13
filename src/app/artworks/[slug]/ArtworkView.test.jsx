@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ArtworkPage from "./ArtworkView";
+import PriceProvider from "@/components/Price";
 import { ARTIST_ME, loggedIn, mockApi, resetSession } from "@/test/api-mock";
 
 const nav = vi.hoisted(() => ({ router: { push: vi.fn(), replace: vi.fn() } }));
@@ -150,5 +151,74 @@ describe("an artist's own artwork", () => {
     asArtist("someone-else");
     await vi.waitFor(() => expect(screen.getByRole("button", { name: "Buy now" })).toBeEnabled());
     expect(screen.queryByText("Own Artwork")).not.toBeInTheDocument();
+  });
+});
+
+describe("a visitor outside India", () => {
+  const SALE = { ...ARTWORK, listing_type: "sale", badge: "For Sale", status: "published", price: "50000.00" };
+  const RATES = { USD: 0.0118, GBP: 0.009 };
+  const real = Intl.DateTimeFormat.prototype.resolvedOptions;
+
+  function visit(timeZone, { work = SALE, rates = RATES } = {}) {
+    vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockImplementation(function () {
+      return { ...real.call(this), timeZone };
+    });
+    mockApi({ "GET /api/v1/artworks/blue": { body: work } });
+    return render(
+      <PriceProvider rates={rates}>
+        <ArtworkPage />
+      </PriceProvider>,
+    );
+  }
+  afterEach(() => window.localStorage.removeItem("canvico_currency"));
+
+  it("sees an estimate, is asked to enquire first, and can still buy for an Indian address", async () => {
+    const user = userEvent.setup();
+    visit("Europe/London");
+    expect(await screen.findByRole("link", { name: "Ask about shipping to your country" })).toHaveAttribute(
+      "href",
+      "/questions?artwork=blue&ship=GB",
+    );
+    expect(screen.getByText("about £450")).toBeInTheDocument();
+    expect(screen.getByText("₹ 50,000", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(/in rupees \(₹\) is what you are charged/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Rates By Exchange Rate API" })).toHaveAttribute("href", "https://www.exchangerate-api.com");
+    expect(screen.queryByText("Shipping within India included.")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Shipping to an address in India? Buy now" }));
+    expect(nav.router.push).toHaveBeenCalledWith("/login?next=%2Fartworks%2Fblue%2Fcheckout");
+  });
+
+  it("can change the currency, which is remembered", async () => {
+    const user = userEvent.setup();
+    const first = visit("Europe/London");
+    await user.selectOptions(await screen.findByLabelText("Show estimates in"), "USD");
+    expect(screen.getByText("about US$590")).toBeInTheDocument();
+    first.unmount();
+    visit("Europe/London");
+    expect(await screen.findByText("about US$590")).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Show estimates in"), "INR");
+    expect(screen.queryByText(/^about /)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Rates By Exchange Rate API" })).not.toBeInTheDocument();
+  });
+
+  it("sees rupees only, and still the enquiry, when there are no rates", async () => {
+    visit("Europe/London", { rates: null });
+    expect(await screen.findByRole("link", { name: "Ask about shipping to your country" })).toBeInTheDocument();
+    expect(screen.queryByText(/^about /)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Show estimates in")).not.toBeInTheDocument();
+  });
+
+  it("changes nothing for a sold work", async () => {
+    visit("Europe/London", { work: { ...SALE, status: "sold", sold: true } });
+    expect(await screen.findByText("This artwork has been sold.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Ask about shipping to your country" })).not.toBeInTheDocument();
+  });
+
+  it("is not what a visitor in India sees", async () => {
+    visit("Asia/Kolkata");
+    expect(await screen.findByRole("button", { name: "Buy now" })).toBeInTheDocument();
+    expect(screen.getByText("Shipping within India included.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Ask about shipping to your country" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^about /)).not.toBeInTheDocument();
   });
 });

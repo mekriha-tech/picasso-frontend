@@ -17,6 +17,8 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   test: {
     environment: "jsdom",
+    // The app guesses where a visitor is from the time zone: tests run as a visitor in India unless they say.
+    env: { TZ: "Asia/Kolkata" },
     setupFiles: ["./vitest.setup.js"],
     include: ["src/**/*.test.{js,jsx}"],
     restoreMocks: true,
