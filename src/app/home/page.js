@@ -28,7 +28,6 @@ export default function HomePage() {
   const [query, setQuery] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
-  const [heroNote, setHeroNote] = useState("");
   const [tab, setTab] = useState("Newest"); // Newest | Wishlist
   const [wishlist, setWishlist] = useState(null); // null until the tab is first opened
   const [wishNext, setWishNext] = useState(null);
@@ -182,21 +181,17 @@ export default function HomePage() {
               >
                 Enter the gallery
               </GatedAction>
-              {isArtist && (
-                <GatedAction
-                  className={`${pill} whitespace-nowrap border border-white/70`}
-                  onAllowed={() => setHeroNote("Artwork submission is coming soon.")}
+              {/* Admins neither submit work nor ask to be artists. */}
+              {user && (isArtist || !user.is_admin) && (
+                <Link
+                  href={isArtist ? "/studio/artworks/new" : "/become-an-artist"}
+                  className={`${pill} whitespace-nowrap border border-white/70 text-center`}
                 >
-                  Submit Artwork
-                </GatedAction>
+                  {isArtist ? "Submit Artwork" : "Become an artist"}
+                </Link>
               )}
             </div>
           </div>
-          {heroNote && (
-            <p role="status" className="mt-2 text-xs text-white/80">
-              {heroNote}
-            </p>
-          )}
           <div className="mt-4">
             <GalleryWall works={wall} />
           </div>

@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "./page";
-import { ARTIST_ME, loggedIn, mockApi, resetSession } from "@/test/api-mock";
+import { ARTIST_ME, BUYER_ME, loggedIn, mockApi, resetSession } from "@/test/api-mock";
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => nav, usePathname: () => "/home" }));
@@ -38,6 +38,32 @@ describe("home page", () => {
 
     expect(container).not.toHaveTextContent(/picasso/i);
     expect(container).not.toHaveTextContent(/finds its audience/i);
+  });
+});
+
+describe("the second action on the VR gallery card", () => {
+  const routes = (me) => ({
+    "GET /api/v1/auth/me": { body: me },
+    "GET /api/v1/artworks/featured": { body: { sale: [], auction: [], display: [] } },
+    "GET /api/v1/artworks": { body: { items: [], next_cursor: null } },
+    "GET /api/v1/artists": { body: { items: [], next_cursor: null } },
+  });
+
+  it.each([
+    ["an artist", ARTIST_ME, "Submit Artwork", "/studio/artworks/new"],
+    ["a collector", BUYER_ME, "Become an artist", "/become-an-artist"],
+  ])("takes %s where they can act", async (_, me, name, href) => {
+    mockApi(routes(me));
+    const { container } = render(<HomePage />);
+    expect(await screen.findByRole("link", { name })).toHaveAttribute("href", href);
+    expect(container).not.toHaveTextContent(/submission is coming soon/i);
+  });
+
+  it("is absent for an admin who is not an artist", async () => {
+    mockApi(routes({ ...BUYER_ME, is_admin: true }));
+    render(<HomePage />);
+    await screen.findByRole("button", { name: "Enter the gallery" });
+    expect(screen.queryByRole("link", { name: /Submit Artwork|Become an artist/ })).not.toBeInTheDocument();
   });
 });
 
