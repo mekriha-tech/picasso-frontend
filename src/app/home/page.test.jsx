@@ -67,6 +67,32 @@ describe("the second action on the VR gallery card", () => {
   });
 });
 
+describe("art exhibitions", () => {
+  const routes = (exhibitions) => ({
+    "GET /api/v1/auth/me": { body: BUYER_ME },
+    "GET /api/v1/artworks/featured": { body: { sale: [], auction: [], display: [] } },
+    "GET /api/v1/artworks": { body: { items: [], next_cursor: null } },
+    "GET /api/v1/artists": { body: { items: [], next_cursor: null } },
+    "GET /api/v1/exhibitions": exhibitions,
+  });
+
+  it("lists the published galleries, each opening on the gallery page", async () => {
+    mockApi(routes({ body: { items: [{ slug: "monsoon", title: "Monsoon Light", description: null, cover_image_url: null, locked: false }] } }));
+    const { container } = render(<HomePage />);
+    expect(await screen.findByRole("link", { name: "Monsoon Light" })).toHaveAttribute("href", "/gallery?g=monsoon");
+    expect(container).not.toHaveTextContent(/exhibitions are coming soon/i);
+  });
+
+  it.each([
+    ["there are none", { body: { items: [] } }],
+    ["they cannot be read", { status: 500, body: { detail: "boom" } }],
+  ])("still links to the gallery when %s", async (_, answer) => {
+    mockApi(routes(answer));
+    render(<HomePage />);
+    expect(await screen.findByRole("link", { name: "Visit the VR gallery →" })).toHaveAttribute("href", "/gallery");
+  });
+});
+
 describe("wishlist tab", () => {
   const card = (id, over = {}) => ({ id, slug: id, title: `Work ${id}`, listing_type: "display", artist: { slug: "e", display_name: "E" }, ...over });
   const base = (wishlist) => ({
