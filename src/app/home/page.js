@@ -185,13 +185,10 @@ export default function HomePage() {
               >
                 Enter the gallery
               </GatedAction>
-              {/* Admins neither submit work nor ask to be artists. */}
-              {user && (isArtist || !user.is_admin) && (
-                <Link
-                  href={isArtist ? "/studio/artworks/new" : "/become-an-artist"}
-                  className={`${pill} whitespace-nowrap border border-white/70 text-center`}
-                >
-                  {isArtist ? "Submit Artwork" : "Become an artist"}
+              {/* Artists only. Others find "Request for Artist profile" in the footer. */}
+              {isArtist && (
+                <Link href="/studio/artworks/new" className={`${pill} whitespace-nowrap border border-white/70 text-center`}>
+                  Submit Artwork
                 </Link>
               )}
             </div>

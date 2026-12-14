@@ -49,21 +49,19 @@ describe("the second action on the VR gallery card", () => {
     "GET /api/v1/artists": { body: { items: [], next_cursor: null } },
   });
 
-  it.each([
-    ["an artist", ARTIST_ME, "Submit Artwork", "/studio/artworks/new"],
-    ["a collector", BUYER_ME, "Become an artist", "/become-an-artist"],
-  ])("takes %s where they can act", async (_, me, name, href) => {
-    mockApi(routes(me));
-    const { container } = render(<HomePage />);
-    expect(await screen.findByRole("link", { name })).toHaveAttribute("href", href);
-    expect(container).not.toHaveTextContent(/submission is coming soon/i);
+  it("offers an artist Submit Artwork, which opens the upload form", async () => {
+    mockApi(routes(ARTIST_ME));
+    render(<HomePage />);
+    expect(await screen.findByRole("link", { name: "Submit Artwork" })).toHaveAttribute("href", "/studio/artworks/new");
   });
 
-  it("is absent for an admin who is not an artist", async () => {
-    mockApi(routes({ ...BUYER_ME, is_admin: true }));
-    render(<HomePage />);
+  it("offers anyone else only the gallery, and keeps the artist request link in the footer", async () => {
+    mockApi(routes(BUYER_ME));
+    const { container } = render(<HomePage />);
     await screen.findByRole("button", { name: "Enter the gallery" });
     expect(screen.queryByRole("link", { name: /Submit Artwork|Become an artist/ })).not.toBeInTheDocument();
+    const footer = within(container.querySelector("footer"));
+    expect(await footer.findByRole("link", { name: "Request for Artist profile" })).toHaveAttribute("href", "/become-an-artist");
   });
 });
 
