@@ -6,7 +6,7 @@ import AccountMenu from "@/components/home/AccountMenu";
 import NotificationBell from "@/components/NotificationBell";
 import Logo from "@/components/Logo";
 
-const EXPLORE = [{ label: "Artworks" }, { label: "Upcoming Exhibition" }, { label: "VR Gallery", href: "/gallery" }];
+const EXPLORE = [{ label: "Artworks" }, { label: "Upcoming Exhibition", href: "/gallery" }, { label: "VR Gallery", href: "/gallery" }];
 const entry = "flex min-h-11 items-center rounded-md px-3 md:min-h-9";
 
 // One set of controls for every width: on a phone, Explore sits beside the account menu and the

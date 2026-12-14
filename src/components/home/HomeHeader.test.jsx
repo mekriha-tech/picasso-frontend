@@ -30,7 +30,7 @@ describe("home header", () => {
     expect(box).not.toHaveFocus();
   });
 
-  it("lists the same Explore entries, with only the gallery as a link", async () => {
+  it("lists the same Explore entries, with links only where there is a page", async () => {
     const user = userEvent.setup();
     view();
     expect(explore()).toHaveAttribute("aria-expanded", "false");
@@ -38,11 +38,12 @@ describe("home header", () => {
     const list = document.getElementById(explore().getAttribute("aria-controls"));
     expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
       "Artworks · soon",
-      "Upcoming Exhibition · soon",
+      "Upcoming Exhibition",
       "VR Gallery",
     ]);
+    expect(within(list).getByRole("link", { name: "Upcoming Exhibition" })).toHaveAttribute("href", "/gallery");
     expect(within(list).getByRole("link", { name: "VR Gallery" })).toHaveAttribute("href", "/gallery");
-    expect(within(list).getAllByRole("link")).toHaveLength(1);
+    expect(within(list).getAllByRole("link")).toHaveLength(2);
   });
 
   it("works from the keyboard: open, tab to the link, Escape back to the button", async () => {
@@ -50,6 +51,8 @@ describe("home header", () => {
     view();
     explore().focus();
     await user.keyboard("{Enter}");
+    await user.tab();
+    expect(screen.getByRole("link", { name: "Upcoming Exhibition" })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole("link", { name: "VR Gallery" })).toHaveFocus();
     await user.keyboard("{Escape}");
