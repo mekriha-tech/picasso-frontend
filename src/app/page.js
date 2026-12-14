@@ -31,19 +31,23 @@ export default async function LandingPage() {
             </>
           }
         />
-        <section className="mx-auto max-w-6xl px-6 py-24">
-          <h1 className="max-w-2xl text-balance text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
+        {/* Kept short so the gallery banner below shows without scrolling. */}
+        <section className="mx-auto max-w-6xl px-6 pb-8 pt-10 md:pt-14">
+          <h1 className="max-w-2xl text-balance text-3xl font-medium leading-tight tracking-tight sm:text-5xl">
             Experience original art in a VR gallery. Discover and buy artwork that moves you.
           </h1>
-          <p className="mt-6 max-w-xl text-muted-foreground">
+          <p className="mt-4 max-w-xl text-muted-foreground">
             Canvico is an online gallery of original art and the artists who make it. Browse a selection below. Create a free account to see the full collection.
           </p>
-          <Link href="/gallery" className={`${btn} mt-8 inline-block`}>
+          <Link href="/gallery" className={`${btn} mt-6 inline-block`}>
             Enter Gallery
           </Link>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 pb-20">
+        {/* No button of its own: Enter Gallery is just above, and the pictures lead there too. */}
+        <VrPreview works={items} />
+
+        <section className="mx-auto max-w-6xl border-t border-border px-6 pb-20 pt-12">
           <h2 className="mb-8 text-2xl font-medium tracking-tight">A first look</h2>
           {items.length === 0 ? (
             <p className="text-muted-foreground">The gallery is being prepared. Please check back soon.</p>
@@ -62,14 +66,6 @@ export default async function LandingPage() {
           </div>
         </section>
 
-        <VrPreview
-          works={items}
-          cta={
-            <Link href="/gallery" className={`${btn} inline-block`}>
-              Enter the gallery
-            </Link>
-          }
-        />
         <footer className="flex flex-col items-center gap-3 border-t border-border py-8 text-xs text-muted-foreground">
           <Logo className="h-10" sizes="94px" />
           <LegalLinks className="justify-center" />
