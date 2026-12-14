@@ -25,8 +25,13 @@ export default function ShippingPage() {
 
       <Part title="Where we deliver">
         <p>
-          We deliver to addresses in India. You give your delivery name, phone number and address when you place the
-          order. Please check them carefully: we ship to what you enter.
+          Orders placed on Canvico are delivered to addresses in India. You give your delivery name, phone number and
+          address when you place the order. Please check them carefully: we ship to what you enter.
+        </p>
+        <p>
+          Outside India? You cannot place an order to an overseas address online. Use “Ask about shipping to your
+          country” on the artwork’s page, or write to us, and we will reply about whether it can be sent there.
+          Nothing is agreed or charged by asking.
         </p>
       </Part>
 
@@ -39,7 +44,7 @@ export default function ShippingPage() {
 
       <Part title="Delivery times">
         <p>
-          Delivery times depend on the artwork, how it has to be packed and where it is going, so we cannot give one
+          For orders delivered in India, delivery times depend on the artwork, how it has to be packed and where it is going, so we cannot give one
           time for every order. We will keep you informed about your order, and its status is shown under My orders in
           your account.
         </p>
@@ -48,7 +53,7 @@ export default function ShippingPage() {
       <Part title="Cost">
         <p>
           Shipping within India is included in the price of the artwork. The price shown is the total you pay: there
-          is no separate shipping charge.
+          is no separate shipping charge. This does not cover delivery outside India.
         </p>
       </Part>
 

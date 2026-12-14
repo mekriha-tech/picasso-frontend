@@ -78,6 +78,7 @@ export default function PrivacyPage() {
             Your browser’s local storage holds a note that you have signed in on this device. It contains no password
             or sign-in key.
           </li>
+          <li>If you pick a currency for price estimates, local storage also remembers that choice.</li>
         </ul>
         <p>We do not use advertising or analytics cookies.</p>
       </Part>

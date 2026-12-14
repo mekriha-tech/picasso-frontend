@@ -5,6 +5,7 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ArtImage from "@/components/ArtImage";
 import ArtworkViewer from "@/components/ArtworkViewer";
+import { CurrencyChoice, Estimate, useRegion } from "@/components/Price";
 import WishlistButton from "@/components/WishlistButton";
 import SiteHeader from "@/components/home/SiteHeader";
 import { getAccessToken, hasSessionHint, initSession, loadCurrentUser } from "@/lib/auth-api";
@@ -43,6 +44,7 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
   const { slug } = useParams();
   const pathname = usePathname();
   const router = useRouter();
+  const region = useRegion();
   const [artwork, setArtwork] = useState(initial);
   const [state, setState] = useState(initial ? "ok" : initialState); // loading | ok | login | notfound | error
   const [active, setActive] = useState(0);
@@ -92,6 +94,12 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
     };
   }, [artistSlug]);
 
+  async function buy(artworkSlug) {
+    const checkout = `/artworks/${encodeURIComponent(artworkSlug)}/checkout`;
+    if (!(await initSession())) router.push(loginPath(checkout));
+    else router.push(checkout);
+  }
+
   let body;
   if (state === "loading") {
     body = <Message title="Loading…" />;
@@ -130,6 +138,10 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
     const meta = [a.medium, a.year, a.category].filter(Boolean);
     const size =
       a.dimensions ?? (a.width_cm && a.height_cm ? `${a.width_cm} × ${a.height_cm} cm` : null);
+
+    // Checkout delivers to India only, so a visitor who seems to be elsewhere is offered an enquiry
+    // first. The guess can be wrong, so Buy stays one tap away.
+    const askFirst = region && !region.india && !a.reserved_by_me;
 
     body = (
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 md:grid-cols-[3fr_2fr]">
@@ -200,7 +212,14 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
             {meta.length > 0 && <> · {meta.join(" · ")}</>}
           </p>
 
-          {price && <p className="mt-6 text-2xl text-foreground">{price}</p>}
+          {price && (
+            <div className="mt-6">
+              <p className="text-2xl text-foreground">
+                {price} <Estimate amount={a.price ?? a.sold_price} className="text-base text-muted-foreground" />
+              </p>
+              <CurrencyChoice />
+            </div>
+          )}
 
           {a.description && (
             <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-foreground">
@@ -221,16 +240,31 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
               Own Artwork
             </p>
           )}
-          {a.listing_type === "sale" && (!unavailable || a.reserved_by_me) && own !== true && (
+          {a.listing_type === "sale" && (!unavailable || a.reserved_by_me) && own !== true && askFirst && (
+            <div className="mt-8">
+              <Link
+                href={`/questions?artwork=${encodeURIComponent(a.slug)}&ship=${region.country ?? ""}`}
+                className="flex h-14 w-full items-center justify-center rounded-full bg-primary px-4 text-center text-base font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                Ask about shipping to your country
+              </Link>
+              <p className="mt-2 text-sm text-muted-foreground">Online orders are delivered to addresses in India only.</p>
+              <button
+                type="button"
+                disabled={own === "checking"}
+                onClick={() => buy(a.slug)}
+                className="min-h-11 text-left text-sm underline underline-offset-2 disabled:opacity-60"
+              >
+                Shipping to an address in India? Buy now
+              </button>
+            </div>
+          )}
+          {a.listing_type === "sale" && (!unavailable || a.reserved_by_me) && own !== true && !askFirst && (
             <div className="mt-8">
               <button
                 type="button"
                 disabled={own === "checking"}
-                onClick={async () => {
-                  const checkout = `/artworks/${encodeURIComponent(a.slug)}/checkout`;
-                  if (!(await initSession())) router.push(loginPath(checkout));
-                  else router.push(checkout);
-                }}
+                onClick={() => buy(a.slug)}
                 className="h-14 w-full rounded-full bg-primary text-base font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
               >
                 {a.reserved_by_me ? "Complete your payment" : "Buy now"}
