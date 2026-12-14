@@ -222,3 +222,17 @@ describe("a visitor outside India", () => {
     expect(screen.queryByText(/^about /)).not.toBeInTheDocument();
   });
 });
+
+describe("certificate of authenticity", () => {
+  it.each([
+    ["a work for sale", { listing_type: "sale", status: "published", price: "16000.00" }, true],
+    ["a reserved work", { listing_type: "sale", status: "reserved", price: "16000.00" }, true],
+    ["a sold work", { listing_type: "sale", status: "sold", sold: true, price: "16000.00" }, false],
+    ["a showcase work", { listing_type: "display" }, false],
+  ])("on %s", async (_, over, shown) => {
+    mockApi({ "GET /api/v1/artworks/blue": { body: { ...ARTWORK, ...over } } });
+    render(<ArtworkPage />);
+    await screen.findByRole("heading", { name: "Blue" });
+    expect(screen.queryByText("Certificate of authenticity included") !== null).toBe(shown);
+  });
+});

@@ -302,3 +302,8 @@ describe("checkout page", () => {
     expect(screen.getByText(/unfinished order for this artwork/)).toBeInTheDocument();
   });
 });
+
+it("says the certificate of authenticity is included", () => {
+  start({});
+  expect(screen.getByText("Certificate of authenticity included")).toBeInTheDocument();
+});

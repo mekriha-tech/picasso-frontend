@@ -39,6 +39,11 @@ describe("policy wording", () => {
     expect(screen.getByText(/payment method you used/)).toBeInTheDocument();
   });
 
+  it("says each painting bought comes with a signed certificate of authenticity", () => {
+    render(<ShippingPage />);
+    expect(screen.getByText(/certificate of authenticity signed by the artist is included with each painting bought/)).toBeInTheDocument();
+  });
+
   it("shipping is included in the price, with no separate charge", () => {
     for (const Page of [ShippingPage, TermsPage]) {
       const { container, unmount } = render(<Page />);
