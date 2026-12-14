@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ArtImage from "./ArtImage";
+import { Estimate } from "./Price";
 import { unavailableLabel } from "@/lib/availability";
 import { formatINR } from "@/lib/format";
 import { cardImage } from "@/lib/images";
@@ -25,6 +26,7 @@ export default function ArtworkCard({ artwork, href }) {
         <div className="text-right text-xs text-muted-foreground">
           <p className="uppercase tracking-wide">{unavailableLabel(artwork) ?? BADGES[artwork.badge] ?? artwork.badge}</p>
           {price && <p className="mt-0.5 whitespace-nowrap text-sm text-foreground">{price}</p>}
+          <Estimate amount={artwork.price ?? artwork.sold_price} className="block whitespace-nowrap" />
         </div>
       </div>
     </Link>

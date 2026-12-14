@@ -6,6 +6,7 @@ import Logo from "@/components/Logo";
 import ArtImage from "@/components/ArtImage";
 import Avatar from "@/components/Avatar";
 import WishlistButton from "@/components/WishlistButton";
+import { Estimate } from "@/components/Price";
 import LegalLinks from "@/components/legal/LegalLinks";
 import { unavailableLabel } from "@/lib/availability";
 import { formatINR } from "@/lib/format";
@@ -84,6 +85,7 @@ export function RailCard({ artwork, onWishlistChange, className = "w-56 shrink-0
             </Link>
           </p>
           <p className="mt-0.5 text-xs text-brand">{price ?? "Not for sale"}</p>
+          <Estimate amount={artwork.price ?? artwork.sold_price} className="block text-xs text-muted-foreground" />
         </div>
         <div className="flex shrink-0 gap-1.5">
           <WishlistButton artwork={artwork} onChange={onWishlistChange} onError={setWishNote} />

@@ -52,6 +52,14 @@ describe("ask a question", () => {
     expect(calls.calls("POST /api/v1/me/questions")[0].body).toEqual({ message: "Hi", artwork_id: "w-1" });
   });
 
+  it("starts an overseas shipping enquiry with the artwork and country filled in", async () => {
+    window.history.replaceState(null, "", "/questions?artwork=blue&ship=GB");
+    api({ status: 201, body: {} }, { "GET /api/v1/artworks/blue": { body: { id: "w-1", slug: "blue", title: "Blue" } } });
+    render(<QuestionsPage />);
+    await waitFor(() => expect(screen.getByLabelText("Your question").value).toMatch(/Country: United Kingdom$/));
+    expect(await screen.findByText("Blue")).toBeInTheDocument();
+  });
+
   it("explains the five-open-questions limit and keeps the text", async () => {
     api({ status: 409, body: { detail: "Too many open questions" } });
     const user = userEvent.setup();
