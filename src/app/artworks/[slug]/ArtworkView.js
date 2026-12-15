@@ -5,6 +5,7 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ArtImage from "@/components/ArtImage";
 import ArtworkViewer from "@/components/ArtworkViewer";
+import CertificateBadge from "@/components/CertificateBadge";
 import { CurrencyChoice, Estimate, useRegion } from "@/components/Price";
 import WishlistButton from "@/components/WishlistButton";
 import SiteHeader from "@/components/home/SiteHeader";
@@ -220,6 +221,7 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
               <CurrencyChoice />
             </div>
           )}
+          {a.listing_type === "sale" && unavailable !== "Sold" && <CertificateBadge className="mt-3" />}
 
           {a.description && (
             <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-foreground">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ArtImage from "@/components/ArtImage";
+import CertificateBadge from "@/components/CertificateBadge";
 import SiteHeader from "@/components/home/SiteHeader";
 import { loadCurrentUser } from "@/lib/auth-api";
 import { errorMessage } from "@/lib/errors";
@@ -50,6 +51,7 @@ export default function OrderPage() {
   const art = order?.artwork ?? {};
   const address = order?.shipping_address;
   const awaiting = order && isAwaitingPayment(order);
+  const bought = order && !["Cancelled", "Refunded"].includes(orderStatusLabel(order.status));
 
   return (
     <div className="min-h-screen bg-background">
@@ -141,6 +143,7 @@ export default function OrderPage() {
                 </Row>
               </dl>
               <p className="mt-2 text-xs text-muted-foreground">Shipping within India included.</p>
+              {bought && <CertificateBadge className="mt-3" />}
 
               {awaiting && art.slug && (
                 <Link

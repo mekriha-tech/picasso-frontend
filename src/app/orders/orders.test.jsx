@@ -100,6 +100,15 @@ describe("/orders/[id]", () => {
     expect(screen.getByText(/12 MG Road, Pune, Maharashtra, 411001/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Blue" })).toHaveAttribute("href", "/artworks/blue");
     expect(screen.getByText("Shipping within India included.")).toBeInTheDocument();
+    expect(screen.getByText("Certificate of authenticity included")).toBeInTheDocument();
+  });
+
+  it.each(["cancelled", "refunded"])("promises no certificate on a %s order", async (status) => {
+    loggedIn();
+    mockApi({ [ME]: { body: BUYER_ME }, "GET /api/v1/me/orders/o-1": { body: { ...ORDER, status } } });
+    render(<OrderPage />);
+    await screen.findByRole("heading", { name: "Order" });
+    expect(screen.queryByText("Certificate of authenticity included")).not.toBeInTheDocument();
   });
 
   it("is the confirmation page after paying (?placed=1)", async () => {

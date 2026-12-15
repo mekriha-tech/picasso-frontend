@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import ArtImage from "@/components/ArtImage";
+import CertificateBadge from "@/components/CertificateBadge";
 import { ApiError, errorMessage } from "@/lib/errors";
 import { formatINR } from "@/lib/format";
 import { STATES, cleanPhone, isPincode } from "@/lib/india";
@@ -230,6 +231,7 @@ export default function CheckoutFlow({ artwork, user, pollMs = 3000 }) {
             </div>
             <p className="mt-2 text-muted-foreground">Shipping within India included.</p>
           </dl>
+          <CertificateBadge className="mt-3" />
         </div>
       </aside>
 

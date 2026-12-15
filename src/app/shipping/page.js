@@ -40,6 +40,7 @@ export default function ShippingPage() {
           Canvico arranges the packing and shipping of your artwork once your payment is received. Artworks are
           handled with care and packed for transport.
         </p>
+        <p>A certificate of authenticity signed by the artist is included with each painting bought.</p>
       </Part>
 
       <Part title="Delivery times">
