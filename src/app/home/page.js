@@ -7,9 +7,10 @@ import GatedAction from "@/components/GatedAction";
 import Logo from "@/components/Logo";
 import GalleryWall from "@/components/home/GalleryWall";
 import HomeHeader from "@/components/home/HomeHeader";
-import { ArtistTile, ComingSoon, HomeFooter, Rail, RailCard, Section, Tabs } from "@/components/home/Rails";
+import { ArtistTile, ComingSoon, Galleries, HomeFooter, Rail, RailCard, Section, Tabs } from "@/components/home/Rails";
 import { clearAccessToken, getMe, initSession, logout } from "@/lib/auth-api";
 import { getFeatured, listArtists, listArtworks } from "@/lib/catalogue-api";
+import { listExhibitions } from "@/lib/exhibitions-api";
 import { loginPath } from "@/lib/redirect";
 import { listWishlist } from "@/lib/wishlist-api";
 import useFreshUser from "@/lib/useFreshUser";
@@ -24,6 +25,7 @@ export default function HomePage() {
   const [artworks, setArtworks] = useState([]);
   const [wall, setWall] = useState([]); // the hero paintings: unaffected by search
   const [artists, setArtists] = useState([]);
+  const [galleries, setGalleries] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [query, setQuery] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
@@ -47,10 +49,11 @@ export default function HomePage() {
           return;
         }
         const me = await getMe();
-        const [feat, list, artistList] = await Promise.all([
+        const [feat, list, artistList, galleryList] = await Promise.all([
           getFeatured(),
           listArtworks({ limit: 12 }),
           listArtists({ limit: 6 }).catch(() => ({ items: [] })),
+          listExhibitions().catch(() => ({ items: [] })),
         ]);
         if (!active) return;
         setUser(me);
@@ -59,6 +62,7 @@ export default function HomePage() {
         setWall([...(feat.sale ?? []), ...(feat.auction ?? []), ...(feat.display ?? []), ...list.items]);
         setNextCursor(list.next_cursor);
         setArtists(artistList.items);
+        setGalleries(galleryList?.items ?? []);
       } catch (err) {
         if (!active) return;
         if (err?.status === 401) {
@@ -181,13 +185,10 @@ export default function HomePage() {
               >
                 Enter the gallery
               </GatedAction>
-              {/* Admins neither submit work nor ask to be artists. */}
-              {user && (isArtist || !user.is_admin) && (
-                <Link
-                  href={isArtist ? "/studio/artworks/new" : "/become-an-artist"}
-                  className={`${pill} whitespace-nowrap border border-white/70 text-center`}
-                >
-                  {isArtist ? "Submit Artwork" : "Become an artist"}
+              {/* Artists only. Others find "Request for Artist profile" in the footer. */}
+              {isArtist && (
+                <Link href="/studio/artworks/new" className={`${pill} whitespace-nowrap border border-white/70 text-center`}>
+                  Submit Artwork
                 </Link>
               )}
             </div>
@@ -257,7 +258,7 @@ export default function HomePage() {
       )}
 
       <Section title="Art Exhibitions">
-        <ComingSoon>Exhibitions are coming soon.</ComingSoon>
+        <Galleries galleries={galleries} />
       </Section>
 
       <Section

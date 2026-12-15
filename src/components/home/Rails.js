@@ -142,6 +142,33 @@ export function ComingSoon({ children }) {
   );
 }
 
+// The published galleries, each opening on the gallery page. With none (or if they cannot be read),
+// one link to the built-in gallery.
+export function Galleries({ galleries }) {
+  if (!galleries.length) {
+    return (
+      <Link href="/gallery" className="inline-flex min-h-11 items-center text-sm font-medium">
+        Visit the VR gallery →
+      </Link>
+    );
+  }
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {galleries.map((g) => (
+        <li key={g.slug}>
+          <Link href={`/gallery?g=${encodeURIComponent(g.slug)}`} className="block rounded-lg border border-border p-4 hover:bg-muted">
+            {g.cover_image_url && (
+              <ArtImage src={g.cover_image_url} alt="" className="mb-3 aspect-video w-full rounded-md object-cover" />
+            )}
+            <span className="block font-medium">{g.title}</span>
+            {g.description && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{g.description}</span>}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function HomeFooter() {
   return (
     <footer className="mt-10 border-t border-border bg-background">

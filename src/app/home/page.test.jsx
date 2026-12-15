@@ -49,21 +49,45 @@ describe("the second action on the VR gallery card", () => {
     "GET /api/v1/artists": { body: { items: [], next_cursor: null } },
   });
 
-  it.each([
-    ["an artist", ARTIST_ME, "Submit Artwork", "/studio/artworks/new"],
-    ["a collector", BUYER_ME, "Become an artist", "/become-an-artist"],
-  ])("takes %s where they can act", async (_, me, name, href) => {
-    mockApi(routes(me));
-    const { container } = render(<HomePage />);
-    expect(await screen.findByRole("link", { name })).toHaveAttribute("href", href);
-    expect(container).not.toHaveTextContent(/submission is coming soon/i);
+  it("offers an artist Submit Artwork, which opens the upload form", async () => {
+    mockApi(routes(ARTIST_ME));
+    render(<HomePage />);
+    expect(await screen.findByRole("link", { name: "Submit Artwork" })).toHaveAttribute("href", "/studio/artworks/new");
   });
 
-  it("is absent for an admin who is not an artist", async () => {
-    mockApi(routes({ ...BUYER_ME, is_admin: true }));
-    render(<HomePage />);
+  it("offers anyone else only the gallery, and keeps the artist request link in the footer", async () => {
+    mockApi(routes(BUYER_ME));
+    const { container } = render(<HomePage />);
     await screen.findByRole("button", { name: "Enter the gallery" });
     expect(screen.queryByRole("link", { name: /Submit Artwork|Become an artist/ })).not.toBeInTheDocument();
+    const footer = within(container.querySelector("footer"));
+    expect(await footer.findByRole("link", { name: "Request for Artist profile" })).toHaveAttribute("href", "/become-an-artist");
+  });
+});
+
+describe("art exhibitions", () => {
+  const routes = (exhibitions) => ({
+    "GET /api/v1/auth/me": { body: BUYER_ME },
+    "GET /api/v1/artworks/featured": { body: { sale: [], auction: [], display: [] } },
+    "GET /api/v1/artworks": { body: { items: [], next_cursor: null } },
+    "GET /api/v1/artists": { body: { items: [], next_cursor: null } },
+    "GET /api/v1/exhibitions": exhibitions,
+  });
+
+  it("lists the published galleries, each opening on the gallery page", async () => {
+    mockApi(routes({ body: { items: [{ slug: "monsoon", title: "Monsoon Light", description: null, cover_image_url: null, locked: false }] } }));
+    const { container } = render(<HomePage />);
+    expect(await screen.findByRole("link", { name: "Monsoon Light" })).toHaveAttribute("href", "/gallery?g=monsoon");
+    expect(container).not.toHaveTextContent(/exhibitions are coming soon/i);
+  });
+
+  it.each([
+    ["there are none", { body: { items: [] } }],
+    ["they cannot be read", { status: 500, body: { detail: "boom" } }],
+  ])("still links to the gallery when %s", async (_, answer) => {
+    mockApi(routes(answer));
+    render(<HomePage />);
+    expect(await screen.findByRole("link", { name: "Visit the VR gallery →" })).toHaveAttribute("href", "/gallery");
   });
 });
 
