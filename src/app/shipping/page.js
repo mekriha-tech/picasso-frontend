@@ -29,9 +29,10 @@ export default function ShippingPage() {
           address when you place the order. Please check them carefully: we ship to what you enter.
         </p>
         <p>
-          Outside India? You cannot place an order to an overseas address online. Use “Ask about shipping to your
-          country” on the artwork’s page, or write to us, and we will reply about whether it can be sent there.
-          Nothing is agreed or charged by asking.
+          Outside India? An order to an overseas address starts with a shipping quote. On the artwork’s page, choose
+          “Request a shipping quote” and give the delivery address. We work out the shipping for that order and tell
+          you the price, and you decide whether to go ahead. Asking costs nothing, and if we cannot ship to your
+          country we will say so.
         </p>
       </Part>
 
@@ -55,6 +56,11 @@ export default function ShippingPage() {
         <p>
           Shipping within India is included in the price of the artwork. The price shown is the total you pay: there
           is no separate shipping charge. This does not cover delivery outside India.
+        </p>
+        <p>
+          Outside India, the shipping is quoted separately for each order and added to the price. The artwork and the
+          shipping are paid in Indian rupees. Import duties, customs fees and local taxes in the country of delivery
+          are not included and are yours to pay.
         </p>
       </Part>
 

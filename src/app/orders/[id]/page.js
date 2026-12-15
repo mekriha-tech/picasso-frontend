@@ -7,6 +7,8 @@ import ArtImage from "@/components/ArtImage";
 import CertificateBadge from "@/components/CertificateBadge";
 import SiteHeader from "@/components/home/SiteHeader";
 import { loadCurrentUser } from "@/lib/auth-api";
+import { countryName } from "@/lib/countries";
+import { formatINR } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
 import { isAwaitingPayment, orderAmount, orderDate, orderStatusLabel } from "@/lib/orders";
 import { getMyOrder } from "@/lib/orders-api";
@@ -50,6 +52,8 @@ export default function OrderPage() {
   const order = state.order;
   const art = order?.artwork ?? {};
   const address = order?.shipping_address;
+  // An overseas order was priced from a shipping quote: its address has a country, not a state and PIN.
+  const overseas = order?.overseas_address;
   const awaiting = order && isAwaitingPayment(order);
   const bought = order && !["Cancelled", "Refunded"].includes(orderStatusLabel(order.status));
 
@@ -124,12 +128,22 @@ export default function OrderPage() {
                 <Row label="Status">
                   <strong>{orderStatusLabel(order.status)}</strong>
                 </Row>
+                {overseas && <Row label="Artwork">{formatINR(order.artwork_amount)}</Row>}
+                {overseas && <Row label="Shipping">{formatINR(order.shipping_amount)}</Row>}
                 <Row label="Total">{orderAmount(order)}</Row>
                 <Row label="Ordered">{orderDate(order.created_at)}</Row>
                 <Row label="Deliver to">
                   {order.shipping_name && (
                     <span className="block">
                       {order.shipping_name}
+                      {overseas && (
+                        <>
+                          <br />
+                          {[overseas.line1, overseas.line2, overseas.city, overseas.state, overseas.postal_code, overseas.country && countryName(overseas.country)]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </>
+                      )}
                       {address && (
                         <>
                           <br />
@@ -142,7 +156,9 @@ export default function OrderPage() {
                   )}
                 </Row>
               </dl>
-              <p className="mt-2 text-xs text-muted-foreground">Shipping within India included.</p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {overseas ? "Import duties and local taxes are not included." : "Shipping within India included."}
+              </p>
               {bought && <CertificateBadge className="mt-3" />}
 
               {awaiting && art.slug && (

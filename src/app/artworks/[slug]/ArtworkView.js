@@ -245,12 +245,14 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
           {a.listing_type === "sale" && (!unavailable || a.reserved_by_me) && own !== true && askFirst && (
             <div className="mt-8">
               <Link
-                href={`/questions?artwork=${encodeURIComponent(a.slug)}&ship=${region.country ?? ""}`}
+                href={`/artworks/${encodeURIComponent(a.slug)}/quote`}
                 className="flex h-14 w-full items-center justify-center rounded-full bg-primary px-4 text-center text-base font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
-                Ask about shipping to your country
+                Request a shipping quote
               </Link>
-              <p className="mt-2 text-sm text-muted-foreground">Online orders are delivered to addresses in India only.</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Outside India, shipping is quoted for each order. Asking costs nothing.
+              </p>
               <button
                 type="button"
                 disabled={own === "checking"}

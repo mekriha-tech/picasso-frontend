@@ -103,6 +103,19 @@ describe("/orders/[id]", () => {
     expect(screen.getByText("Certificate of authenticity included")).toBeInTheDocument();
   });
 
+  it("shows an overseas order's artwork, shipping and address, with no India-only line", async () => {
+    loggedIn();
+    const order = { ...ORDER, amount: "20500.60", artwork_amount: "16000.10", shipping_amount: "4500.50", shipping_country: "GB", quote_id: "q-1", shipping_address: null, overseas_address: { line1: "221B Baker Street", line2: null, city: "London", state: null, postal_code: "NW1 6XE", country: "GB" } };
+    mockApi({ [ME]: { body: BUYER_ME }, "GET /api/v1/me/orders/o-1": { body: order } });
+    render(<OrderPage />);
+    expect(await screen.findByText("₹ 4,500.50")).toBeInTheDocument();
+    expect(screen.getByText("₹ 16,000.10")).toBeInTheDocument();
+    expect(screen.getByText("₹ 20,500.60")).toBeInTheDocument();
+    expect(screen.getByText(/221B Baker Street, London, NW1 6XE, United Kingdom/)).toBeInTheDocument();
+    expect(screen.queryByText("Shipping within India included.")).not.toBeInTheDocument();
+    expect(screen.getByText("Import duties and local taxes are not included.")).toBeInTheDocument();
+  });
+
   it.each(["cancelled", "refunded"])("promises no certificate on a %s order", async (status) => {
     loggedIn();
     mockApi({ [ME]: { body: BUYER_ME }, "GET /api/v1/me/orders/o-1": { body: { ...ORDER, status } } });

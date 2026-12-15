@@ -319,6 +319,14 @@ export default function CheckoutFlow({ artwork, user, pollMs = 3000 }) {
           {formError && (
             <p role="alert" className="text-sm text-destructive">
               {formError}
+              {/shipping quotes/i.test(formError) && (
+                <>
+                  {" "}
+                  <Link href="/quotes" className="underline underline-offset-2">
+                    My shipping quotes
+                  </Link>
+                </>
+              )}
             </p>
           )}
           {artwork.reserved_by_me && phase === "idle" && !placed && (

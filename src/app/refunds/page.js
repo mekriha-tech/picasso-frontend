@@ -68,6 +68,10 @@ export default function RefundsPage() {
           for that amount.
         </p>
         <p>
+          For an order sent outside India, the amount you paid includes the shipping we quoted for it. Please contact
+          us before sending anything back, and we will tell you how to proceed.
+        </p>
+        <p>
           If money has left your account but your order does not show as paid, contact us with your order details
           rather than paying again.
         </p>
