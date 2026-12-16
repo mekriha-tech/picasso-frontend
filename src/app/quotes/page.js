@@ -11,7 +11,8 @@ import QuotePay from "@/components/quotes/QuotePay";
 import { loadCurrentUser } from "@/lib/auth-api";
 import { countryName } from "@/lib/countries";
 import { formatINR } from "@/lib/format";
-import { listQuotes } from "@/lib/quotes-api";
+import { errorMessage } from "@/lib/errors";
+import { cancelQuote, listQuotes } from "@/lib/quotes-api";
 import { loginPath } from "@/lib/redirect";
 
 const STATUS = {
@@ -20,6 +21,7 @@ const STATUS = {
   declined: "Declined",
   expired: "Expired",
   closed: "Closed",
+  cancelled: "Cancelled",
   paid: "Paid",
 };
 const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -34,7 +36,25 @@ function Line({ label, children, strong }) {
   );
 }
 
-function QuoteCard({ quote, user }) {
+function QuoteCard({ quote: initial, user }) {
+  const [quote, setQuote] = useState(initial);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+  // Open (waiting or quoted) with no order awaiting payment: the buyer may withdraw it.
+  const cancellable = (quote.status === "requested" || quote.status === "quoted") && !quote.order_id;
+
+  async function cancel() {
+    setCancelling(true);
+    setCancelError("");
+    try {
+      setQuote(await cancelQuote(quote.id));
+    } catch (err) {
+      setCancelError(errorMessage(err)); // the backend's own words
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   const art = quote.artwork ?? {};
   const a = quote.address ?? {};
   const place = [a.line1, a.line2, a.city, a.state, a.postal_code, a.country && countryName(a.country)].filter(Boolean).join(", ");
@@ -104,6 +124,16 @@ function QuoteCard({ quote, user }) {
           )}
         </p>
       )}
+      {quote.status === "cancelled" && (
+        <p className="mt-3 text-sm">
+          You cancelled this request.{" "}
+          {art.slug && (
+            <Link href={`/artworks/${encodeURIComponent(art.slug)}/quote`} className="underline underline-offset-2">
+              Request again
+            </Link>
+          )}
+        </p>
+      )}
       {quote.status === "closed" && <p className="mt-3 text-sm">This quote was closed because the artwork is no longer available.</p>}
       {quote.status === "paid" && quote.order_id && (
         <p className="mt-3 text-sm">
@@ -111,6 +141,18 @@ function QuoteCard({ quote, user }) {
             View your order
           </Link>
         </p>
+      )}
+      {cancellable && (
+        <div className="mt-2">
+          <button type="button" onClick={cancel} disabled={cancelling} className="min-h-11 text-sm underline underline-offset-2 disabled:opacity-60">
+            {cancelling ? "Cancelling…" : "Cancel this request"}
+          </button>
+          {cancelError && (
+            <p role="alert" className="text-sm text-destructive">
+              {cancelError}
+            </p>
+          )}
+        </div>
       )}
     </li>
   );

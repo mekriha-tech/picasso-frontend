@@ -121,6 +121,30 @@ describe("/quotes", () => {
     expect(await screen.findByRole("button", { name: "Resume payment" })).toBeInTheDocument();
   });
 
+  it("cancels a waiting request and offers to request again", async () => {
+    const api = open([quote("q-1", "requested"), quote("q-7", "quoted", { order_id: "o-3", total: "1.00", artwork_price: "1.00", shipping_amount: "0.00" })], {
+      "POST /api/v1/me/shipping-quotes/q-1/cancel": { body: quote("q-1", "cancelled") },
+    });
+    const user = userEvent.setup();
+    render(<QuotesPage />);
+    // Only the quote without an order can be cancelled.
+    expect(await screen.findAllByRole("button", { name: "Cancel this request" })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Cancel this request" }));
+    expect(await screen.findByText(/You cancelled this request/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Request again" })).toHaveAttribute("href", "/artworks/blue/quote");
+    expect(api.calls("POST /api/v1/me/shipping-quotes/q-1/cancel")).toHaveLength(1);
+  });
+
+  it("shows the backend's words when cancelling is refused", async () => {
+    open([quote("q-1", "requested")], {
+      "POST /api/v1/me/shipping-quotes/q-1/cancel": { status: 409, body: { detail: "This quote can no longer be cancelled" } },
+    });
+    const user = userEvent.setup();
+    render(<QuotesPage />);
+    await user.click(await screen.findByRole("button", { name: "Cancel this request" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("This quote can no longer be cancelled");
+  });
+
   it("says so when there are none", async () => {
     open([]);
     render(<QuotesPage />);
