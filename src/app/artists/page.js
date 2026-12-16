@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import SiteHeader from "@/components/home/SiteHeader";
 import { ArtistTile } from "@/components/home/Rails";
 import { getAccessToken } from "@/lib/auth-api";
@@ -11,7 +11,8 @@ import { loginPath } from "@/lib/redirect";
 import { EMERGING, MASTER, TIERS, TRUST_LINE, validTier } from "@/lib/tier";
 
 // One tier's artists, with paging. Tiers are never mixed in a grid: "All" shows one section per tier.
-function TierSection({ tier, title, loggedIn, onLoaded }) {
+// In the "All" view (hideIfEmpty) a tier with nobody in it leaves no heading or intro behind.
+function TierSection({ tier, title, loggedIn, onLoaded, hideIfEmpty }) {
   const pathname = usePathname();
   const [artists, setArtists] = useState(null);
   const [nextCursor, setNextCursor] = useState(null);
@@ -27,7 +28,7 @@ function TierSection({ tier, title, loggedIn, onLoaded }) {
         setArtists(page.items);
         setNextCursor(page.next_cursor);
         setTeaser(!!page.teaser);
-        onLoaded?.();
+        onLoaded(tier, page.items.length);
       })
       .catch((err) => live && setError(err?.message ?? "Something went wrong. Please try again."));
     return () => {
@@ -47,6 +48,8 @@ function TierSection({ tier, title, loggedIn, onLoaded }) {
       setLoadingMore(false);
     }
   }
+
+  if (hideIfEmpty && !error && !artists?.length) return null;
 
   return (
     <section aria-label={title} className="mb-14">
@@ -100,8 +103,12 @@ export default function ArtistsPage() {
       setReady(true);
     });
   }, []);
+  const [counts, setCounts] = useState({}); // tier -> how many the first page returned
   // A first request has been answered, so the token (if any) is settled.
-  const settled = () => setLoggedIn(!!getAccessToken());
+  const settled = useCallback((loaded, count) => {
+    setLoggedIn(!!getAccessToken());
+    setCounts((c) => ({ ...c, [loaded]: count }));
+  }, []);
 
   function choose(value) {
     setTier(value);
@@ -134,7 +141,11 @@ export default function ArtistsPage() {
             </button>
           ))}
         </div>
-        {ready && shown.map((t) => <TierSection key={t.value} tier={t.value} title={t.label} loggedIn={loggedIn} onLoaded={settled} />)}
+        {ready &&
+          shown.map((t) => (
+            <TierSection key={t.value} tier={t.value} title={t.label} loggedIn={loggedIn} onLoaded={settled} hideIfEmpty={!tier} />
+          ))}
+        {!tier && counts[MASTER] === 0 && counts[EMERGING] === 0 && <p className="text-muted-foreground">No artists to show yet.</p>}
       </main>
     </div>
   );

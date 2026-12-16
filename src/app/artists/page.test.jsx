@@ -42,6 +42,20 @@ describe("/artists", () => {
     await waitFor(() => expect(window.location.search).toBe("?tier=master"));
   });
 
+  it("leaves no empty Emerging section when there is nobody in it", async () => {
+    mockApi({ "GET /api/v1/artists": (req) => ({ body: { items: req.url.includes("tier=master") ? [A("mia", "master")] : [], next_cursor: null } }) });
+    render(<ArtistsPage />);
+    expect(await screen.findByRole("region", { name: "Master Artists" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Emerging Artists" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Start your collection|No artists to show/)).not.toBeInTheDocument();
+  });
+
+  it("says there is nobody yet when both tiers are empty", async () => {
+    mockApi({ "GET /api/v1/artists": { body: { items: [], next_cursor: null } } });
+    render(<ArtistsPage />);
+    expect(await screen.findByText("No artists to show yet.")).toBeInTheDocument();
+  });
+
   it("says the same trust line for everyone", async () => {
     mockApi({ "GET /api/v1/artists": reply });
     render(<ArtistsPage />);

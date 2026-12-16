@@ -195,4 +195,14 @@ describe("home tiers", () => {
     await user.click(await screen.findByRole("button", { name: "Under ₹25,000" }));
     await waitFor(() => expect(api.calls("GET /api/v1/artworks").at(-1).url).toMatch(/tier=emerging.*max_price=25000|max_price=25000.*tier=emerging/));
   });
+
+  it("leaves no empty Emerging row when only Masters are public", async () => {
+    const r = routes({ body: { items: [work], next_cursor: null } });
+    r["GET /api/v1/artists"] = (req) => ({ body: { items: req.url.includes("tier=master") ? [A("mia", "master")] : [], next_cursor: null } });
+    mockApi(r);
+    render(<HomePage />);
+    expect(await screen.findByRole("region", { name: "Master Artists" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Emerging Artists" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Start your collection/)).not.toBeInTheDocument();
+  });
 });
