@@ -8,6 +8,7 @@ import Avatar from "@/components/Avatar";
 import WishlistButton from "@/components/WishlistButton";
 import { Estimate } from "@/components/Price";
 import LegalLinks from "@/components/legal/LegalLinks";
+import MasterBadge from "@/components/MasterBadge";
 import { unavailableLabel } from "@/lib/availability";
 import { formatINR } from "@/lib/format";
 import { cardImage } from "@/lib/images";
@@ -84,6 +85,7 @@ export function RailCard({ artwork, onWishlistChange, className = "w-56 shrink-0
               {artwork.artist?.display_name}
             </Link>
           </p>
+          <MasterBadge of={artwork} className="mt-0.5" />
           <p className="mt-0.5 text-xs text-brand">{price ?? "Not for sale"}</p>
           <Estimate amount={artwork.price ?? artwork.sold_price} className="block text-xs text-muted-foreground" />
         </div>
@@ -127,6 +129,7 @@ export function ArtistTile({ artist, className = "w-36 shrink-0 snap-start md:w-
           {artist.primary_medium && (
             <span className="mt-0.5 block break-words text-xs text-muted-foreground">{artist.primary_medium}</span>
           )}
+          <MasterBadge of={artist} className="mt-1" />
         </span>
       </Link>
     </div>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import ArtImage from "@/components/ArtImage";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import CertificateBadge from "@/components/CertificateBadge";
+import MasterBadge from "@/components/MasterBadge";
 import { CurrencyChoice, Estimate, useRegion } from "@/components/Price";
 import WishlistButton from "@/components/WishlistButton";
 import SiteHeader from "@/components/home/SiteHeader";
@@ -212,6 +213,7 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
             </Link>
             {meta.length > 0 && <> · {meta.join(" · ")}</>}
           </p>
+          <MasterBadge of={a} className="mt-1" />
 
           {price && (
             <div className="mt-6">

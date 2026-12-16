@@ -7,11 +7,13 @@ import GatedAction from "@/components/GatedAction";
 import Logo from "@/components/Logo";
 import GalleryWall from "@/components/home/GalleryWall";
 import HomeHeader from "@/components/home/HomeHeader";
-import { ArtistTile, ComingSoon, Galleries, HomeFooter, Rail, RailCard, Section, Tabs } from "@/components/home/Rails";
+import ArtistTiers from "@/components/home/ArtistTiers";
+import { ComingSoon, Galleries, HomeFooter, Rail, RailCard, Section, Tabs } from "@/components/home/Rails";
 import { clearAccessToken, getMe, initSession, logout } from "@/lib/auth-api";
-import { getFeatured, listArtists, listArtworks } from "@/lib/catalogue-api";
+import { getFeatured, listArtworks } from "@/lib/catalogue-api";
 import { listExhibitions } from "@/lib/exhibitions-api";
 import { loginPath } from "@/lib/redirect";
+import { EMERGING, TIERS, UNDER_PRICE } from "@/lib/tier";
 import { listWishlist } from "@/lib/wishlist-api";
 import useFreshUser from "@/lib/useFreshUser";
 
@@ -24,10 +26,11 @@ export default function HomePage() {
   const [featured, setFeatured] = useState(null);
   const [artworks, setArtworks] = useState([]);
   const [wall, setWall] = useState([]); // the hero paintings: unaffected by search
-  const [artists, setArtists] = useState([]);
   const [galleries, setGalleries] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [query, setQuery] = useState("");
+  const [tierFilter, setTierFilter] = useState(""); // "" | master | emerging
+  const [under, setUnder] = useState(false); // "Under ₹25,000": only offered on the Emerging view
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [tab, setTab] = useState("Newest"); // Newest | Wishlist
@@ -49,10 +52,9 @@ export default function HomePage() {
           return;
         }
         const me = await getMe();
-        const [feat, list, artistList, galleryList] = await Promise.all([
+        const [feat, list, galleryList] = await Promise.all([
           getFeatured(),
           listArtworks({ limit: 12 }),
-          listArtists({ limit: 6 }).catch(() => ({ items: [] })),
           listExhibitions().catch(() => ({ items: [] })),
         ]);
         if (!active) return;
@@ -61,7 +63,6 @@ export default function HomePage() {
         setArtworks(list.items);
         setWall([...(feat.sale ?? []), ...(feat.auction ?? []), ...(feat.display ?? []), ...list.items]);
         setNextCursor(list.next_cursor);
-        setArtists(artistList.items);
         setGalleries(galleryList?.items ?? []);
       } catch (err) {
         if (!active) return;
@@ -78,12 +79,14 @@ export default function HomePage() {
     };
   }, [router]);
 
-  async function search(q) {
+  const filters = (tier, underOn) => ({ tier, max_price: tier === EMERGING && underOn ? UNDER_PRICE : undefined });
+
+  async function search(q, tier = tierFilter, underOn = under) {
     setQuery(q);
     setTab("Newest");
     setError("");
     try {
-      const page = await listArtworks({ limit: 12, q });
+      const page = await listArtworks({ limit: 12, q, ...filters(tier, underOn) });
       setArtworks(page.items);
       setNextCursor(page.next_cursor);
     } catch (err) {
@@ -94,7 +97,7 @@ export default function HomePage() {
   async function loadMore() {
     setLoadingMore(true);
     try {
-      const page = await listArtworks({ limit: 12, cursor: nextCursor, q: query });
+      const page = await listArtworks({ limit: 12, cursor: nextCursor, q: query, ...filters(tierFilter, under) });
       setArtworks((prev) => [...prev, ...page.items]);
       setNextCursor(page.next_cursor);
     } catch (err) {
@@ -201,6 +204,38 @@ export default function HomePage() {
 
       <Section title={query ? `Results for “${query}”` : "Artworks"}>
         <Tabs tabs={["Newest", "Wishlist"]} active={tab} onChange={openTab} />
+        {tab === "Newest" && (
+          <div role="group" aria-label="Artists" className="mb-6 flex flex-wrap gap-2 text-sm">
+            {[{ value: "", label: "All" }, ...TIERS].map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                aria-pressed={tierFilter === t.value}
+                onClick={() => {
+                  setTierFilter(t.value);
+                  setUnder(false);
+                  search(query, t.value, false);
+                }}
+                className={`min-h-11 rounded-full border px-4 ${tierFilter === t.value ? "border-foreground font-medium" : "border-border text-muted-foreground"}`}
+              >
+                {t.label}
+              </button>
+            ))}
+            {tierFilter === EMERGING && (
+              <button
+                type="button"
+                aria-pressed={under}
+                onClick={() => {
+                  setUnder(!under);
+                  search(query, tierFilter, !under);
+                }}
+                className={`min-h-11 rounded-full border px-4 ${under ? "border-foreground font-medium" : "border-border text-muted-foreground"}`}
+              >
+                Under ₹25,000
+              </button>
+            )}
+          </div>
+        )}
         {tab === "Wishlist" ? (
           <>
             {wishError && (
@@ -261,24 +296,12 @@ export default function HomePage() {
         <Galleries galleries={galleries} />
       </Section>
 
-      <Section
-        title="Explore Artists"
-        action={
-          <Link href="/artists" className="text-sm font-medium">
-            View All →
-          </Link>
-        }
-      >
-        {artists.length ? (
-          <Rail label="Artists">
-            {artists.map((a) => (
-              <ArtistTile key={a.slug} artist={a} />
-            ))}
-          </Rail>
-        ) : (
-          <p className="text-muted-foreground">No artists to show yet.</p>
-        )}
-      </Section>
+      <ArtistTiers />
+      <p className="mx-auto max-w-7xl px-6 text-sm">
+        <Link href="/artists" className="inline-flex min-h-11 items-center font-medium">
+          All artists →
+        </Link>
+      </p>
 
       <Section title="Testimonials">
         <ComingSoon>Collector and artist stories are coming soon.</ComingSoon>

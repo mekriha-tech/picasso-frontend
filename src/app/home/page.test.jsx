@@ -160,3 +160,49 @@ describe("heart failure on a card", () => {
     expect(within(rail).getByRole("button", { name: "Add to wishlist" })).toHaveAttribute("aria-pressed", "false");
   });
 });
+
+describe("home tiers", () => {
+  const A = (slug, tier) => ({ slug, display_name: slug.toUpperCase(), tier });
+  const work = { id: "w-1", slug: "dawn", title: "Dawn", listing_type: "sale", price: "30000.00", artist: { slug: "mia", display_name: "MIA", tier: "master" } };
+  const routes = (artworks) => ({
+    "GET /api/v1/auth/me": { body: BUYER_ME },
+    "GET /api/v1/artworks/featured": { body: { sale: [], auction: [], display: [] } },
+    "GET /api/v1/artworks": artworks,
+    "GET /api/v1/exhibitions": { body: { items: [] } },
+    "GET /api/v1/artists": (req) => ({ body: { items: [req.url.includes("tier=master") ? A("mia", "master") : A("eli", "emerging")], next_cursor: null } }),
+  });
+
+  it("puts Master Artists first, then Emerging Artists, each its own row", async () => {
+    mockApi(routes({ body: { items: [work], next_cursor: null } }));
+    render(<HomePage />);
+    const masters = await screen.findByRole("region", { name: "Master Artists" });
+    const emerging = await screen.findByRole("region", { name: "Emerging Artists" });
+    expect(masters.compareDocumentPosition(emerging) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(masters).getByText("MIA")).toBeInTheDocument();
+    expect(within(emerging).getByText("ELI")).toBeInTheDocument();
+    expect(screen.getByText(/Start your collection/)).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "See all →" }).map((l) => l.getAttribute("href"))).toEqual(["/artists?tier=master", "/artists?tier=emerging"]);
+  });
+
+  it("badges a Master's artwork and filters Emerging by price", async () => {
+    const api = mockApi(routes({ body: { items: [work], next_cursor: null } }));
+    const user = userEvent.setup();
+    render(<HomePage />);
+    const rail = await screen.findByRole("region", { name: "Artworks" });
+    expect(within(rail).getByText("Master Artist")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Under ₹25,000" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Emerging Artists" }));
+    await user.click(await screen.findByRole("button", { name: "Under ₹25,000" }));
+    await waitFor(() => expect(api.calls("GET /api/v1/artworks").at(-1).url).toMatch(/tier=emerging.*max_price=25000|max_price=25000.*tier=emerging/));
+  });
+
+  it("leaves no empty Emerging row when only Masters are public", async () => {
+    const r = routes({ body: { items: [work], next_cursor: null } });
+    r["GET /api/v1/artists"] = (req) => ({ body: { items: req.url.includes("tier=master") ? [A("mia", "master")] : [], next_cursor: null } });
+    mockApi(r);
+    render(<HomePage />);
+    expect(await screen.findByRole("region", { name: "Master Artists" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Emerging Artists" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Start your collection/)).not.toBeInTheDocument();
+  });
+});
