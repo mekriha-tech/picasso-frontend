@@ -175,9 +175,9 @@ describe("a visitor outside India", () => {
   it("sees an estimate, is asked to enquire first, and can still buy for an Indian address", async () => {
     const user = userEvent.setup();
     visit("Europe/London");
-    expect(await screen.findByRole("link", { name: "Ask about shipping to your country" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Request a shipping quote" })).toHaveAttribute(
       "href",
-      "/questions?artwork=blue&ship=GB",
+      "/artworks/blue/quote",
     );
     expect(screen.getByText("about £450")).toBeInTheDocument();
     expect(screen.getByText("₹ 50,000", { exact: false })).toBeInTheDocument();
@@ -203,7 +203,7 @@ describe("a visitor outside India", () => {
 
   it("sees rupees only, and still the enquiry, when there are no rates", async () => {
     visit("Europe/London", { rates: null });
-    expect(await screen.findByRole("link", { name: "Ask about shipping to your country" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Request a shipping quote" })).toBeInTheDocument();
     expect(screen.queryByText(/^about /)).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Show estimates in")).not.toBeInTheDocument();
   });
@@ -211,14 +211,14 @@ describe("a visitor outside India", () => {
   it("changes nothing for a sold work", async () => {
     visit("Europe/London", { work: { ...SALE, status: "sold", sold: true } });
     expect(await screen.findByText("This artwork has been sold.")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Ask about shipping to your country" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Request a shipping quote" })).not.toBeInTheDocument();
   });
 
   it("is not what a visitor in India sees", async () => {
     visit("Asia/Kolkata");
     expect(await screen.findByRole("button", { name: "Buy now" })).toBeInTheDocument();
     expect(screen.getByText("Shipping within India included.")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Ask about shipping to your country" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Request a shipping quote" })).not.toBeInTheDocument();
     expect(screen.queryByText(/^about /)).not.toBeInTheDocument();
   });
 });

@@ -30,6 +30,7 @@ export const PRIVATE_PATHS = [
   "/account",
   "/change-password",
   "/orders",
+  "/quotes",
   "/wishlist",
   "/notifications",
   "/questions",
@@ -38,6 +39,7 @@ export const PRIVATE_PATHS = [
   "/home",
   "/become-an-artist",
   "/artworks/*/checkout",
+  "/artworks/*/quote",
 ];
 
 export default function robots() {

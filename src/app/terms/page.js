@@ -35,6 +35,10 @@ export default function TermsPage() {
         <ul>
           <li>Each artwork is usually one of a kind. Once it is reserved for another buyer or sold, it is not available.</li>
           <li>The price shown is the total you pay. Shipping within India is included, with no separate shipping charge.</li>
+          <li>
+            Outside India, shipping is quoted for each order and added to the price. Import duties and local taxes are
+            not included and are yours to pay.
+          </li>
           <li>An order is confirmed only when your payment has been received.</li>
           <li>
             Canvico arranges delivery, as set out in our{" "}
