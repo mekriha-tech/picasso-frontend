@@ -37,13 +37,19 @@ describe("home header", () => {
     await user.click(explore());
     const list = document.getElementById(explore().getAttribute("aria-controls"));
     expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "Master Artists",
+      "Emerging Artists",
+      "All Artists",
       "Artworks · soon",
       "Upcoming Exhibition",
       "VR Gallery",
     ]);
+    expect(within(list).getByRole("link", { name: "Master Artists" })).toHaveAttribute("href", "/artists?tier=master");
+    expect(within(list).getByRole("link", { name: "Emerging Artists" })).toHaveAttribute("href", "/artists?tier=emerging");
+    expect(within(list).getByRole("link", { name: "All Artists" })).toHaveAttribute("href", "/artists");
     expect(within(list).getByRole("link", { name: "Upcoming Exhibition" })).toHaveAttribute("href", "/gallery");
     expect(within(list).getByRole("link", { name: "VR Gallery" })).toHaveAttribute("href", "/gallery");
-    expect(within(list).getAllByRole("link")).toHaveLength(2);
+    expect(within(list).getAllByRole("link")).toHaveLength(5);
   });
 
   it("works from the keyboard: open, tab to the link, Escape back to the button", async () => {
@@ -51,6 +57,10 @@ describe("home header", () => {
     view();
     explore().focus();
     await user.keyboard("{Enter}");
+    await user.tab();
+    expect(screen.getByRole("link", { name: "Master Artists" })).toHaveFocus();
+    await user.tab();
+    await user.tab();
     await user.tab();
     expect(screen.getByRole("link", { name: "Upcoming Exhibition" })).toHaveFocus();
     await user.tab();

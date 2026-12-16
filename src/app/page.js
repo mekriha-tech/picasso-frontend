@@ -8,14 +8,18 @@ import VrPreview from "@/components/home/VrPreview";
 import JsonLd from "@/components/JsonLd";
 import { getLandingData } from "@/lib/catalogue-server";
 import { homeJsonLd } from "@/lib/seo";
+import { TRUST_LINE } from "@/lib/tier";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 const btn = "rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground";
 
 export default async function LandingPage() {
-  const { artworks } = await getLandingData();
+  const { artworks, masters, emerging } = await getLandingData();
   const items = artworks?.items ?? [];
+  const masterItems = masters?.items ?? [];
+  const emergingItems = emerging?.items ?? [];
+  const tiered = masterItems.length + emergingItems.length > 0;
 
   return (
     <LandingGate>
@@ -49,7 +53,21 @@ export default async function LandingPage() {
 
         <section className="mx-auto max-w-6xl border-t border-border px-6 pb-20 pt-12">
           <h2 className="mb-8 text-2xl font-medium tracking-tight">A first look</h2>
-          {items.length === 0 ? (
+          {tiered ? (
+            // Masters lead; Emerging Artists follow in a row of their own. Same card, same trust line.
+            [["Master Artists", masterItems], ["Emerging Artists", emergingItems]]
+              .filter(([, list]) => list.length)
+              .map(([title, list]) => (
+                <div key={title} className="mb-12">
+                  <h3 className="mb-6 text-xl font-medium tracking-tight">{title}</h3>
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+                    {list.map((a) => (
+                      <ArtworkCard key={a.id} artwork={a} />
+                    ))}
+                  </div>
+                </div>
+              ))
+          ) : items.length === 0 ? (
             <p className="text-muted-foreground">The gallery is being prepared. Please check back soon.</p>
           ) : (
             <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
@@ -58,6 +76,7 @@ export default async function LandingPage() {
               ))}
             </div>
           )}
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{TRUST_LINE}</p>
           <div className="mt-12 flex flex-col items-center gap-3 border-t border-border pt-10 text-center">
             <p className="text-muted-foreground">There is more to see. Log in to explore the full collection.</p>
             <Link href="/login?next=/home" className={btn}>

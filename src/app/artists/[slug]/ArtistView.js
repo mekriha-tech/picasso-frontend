@@ -8,6 +8,7 @@ import Avatar from "@/components/Avatar";
 import ArtworkCard from "@/components/ArtworkCard";
 import ArtworkSlider from "@/components/ArtworkSlider";
 import GatedAction from "@/components/GatedAction";
+import MasterBadge from "@/components/MasterBadge";
 import SiteHeader from "@/components/home/SiteHeader";
 import { getAccessToken } from "@/lib/auth-api";
 import { getArtist } from "@/lib/catalogue-api";
@@ -106,6 +107,7 @@ export default function ArtistView({ initial = null }) {
               <Avatar src={a.avatar_url} name={a.display_name} size={72} decorative />
               <h1 className="text-4xl font-semibold tracking-tight">{a.display_name}</h1>
             </div>
+            <MasterBadge of={a} className="mt-2" />
             {facts.length > 0 && <p className="mt-2 text-muted-foreground">{facts.join(" · ")}</p>}
             {a.statement && (
               <p className="mt-6 whitespace-pre-line text-sm leading-relaxed">{a.statement}</p>
