@@ -46,3 +46,38 @@ describe("zoom and pan", () => {
     expect(resolveView(view, zoomLimits(image, { width: 2400, height: 1600 }, 1))).toEqual({ scale: 1, x: 0, y: 0 });
   });
 });
+
+import { lensGeometry, paneSize } from "./zoom";
+
+describe("lensGeometry", () => {
+  const shown = { width: 600, height: 400 };
+
+  it("centres the lens on the pointer and magnifies what is inside it", () => {
+    const g = lensGeometry({ pointer: { x: 300, y: 200 }, image: shown, lens: 100, zoom: 3 });
+    expect(g).toMatchObject({ size: 100, x: 250, y: 150 });
+    expect(g.background).toEqual({ x: -750, y: -450, width: 1800, height: 1200 });
+  });
+
+  it("never leaves the picture's edges", () => {
+    expect(lensGeometry({ pointer: { x: 0, y: 0 }, image: shown, lens: 100, zoom: 3 })).toMatchObject({ x: 0, y: 0 });
+    const far = lensGeometry({ pointer: { x: 999, y: 999 }, image: shown, lens: 100, zoom: 3 });
+    expect(far).toMatchObject({ x: 500, y: 300 });
+    expect(far.background.x).toBe(-1500);
+  });
+
+  it("shrinks the lens for a small picture but keeps the pane the same size", () => {
+    const g = lensGeometry({ pointer: { x: 50, y: 50 }, image: { width: 80, height: 80 }, lens: 100, zoom: 3 });
+    expect(g.size).toBe(80);
+    expect(g.background.width).toBeCloseTo(300); // 80 * (300 / 80): the 80px picture fills the 300px pane
+  });
+});
+
+describe("paneSize", () => {
+  it("is as big as the room allows, up to a limit", () => {
+    expect(paneSize({ room: 700 })).toBe(480);
+    expect(paneSize({ room: 300.7 })).toBe(300);
+  });
+  it("is 0 when there is too little room", () => {
+    expect(paneSize({ room: 200 })).toBe(0);
+  });
+});

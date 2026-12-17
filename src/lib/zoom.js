@@ -39,3 +39,27 @@ export function panBy(view, limits, dx, dy) {
   const from = resolveView(view, limits);
   return resolveView({ scale: from.scale, x: from.x + dx, y: from.y + dy }, limits);
 }
+
+// Hover zoom: a square lens (`lens` CSS px) follows the pointer over the picture as it is shown
+// (`image`: its width and height on the page) and never leaves its edges. The magnified pane is
+// `lens * zoom` px square and shows what is inside the lens. `pointer` is relative to the picture's
+// top-left. Returns the lens's top-left and the pane's background offset and size.
+export function lensGeometry({ pointer, image, lens, zoom }) {
+  const size = Math.min(lens, image.width, image.height);
+  const x = clamp(pointer.x - size / 2, 0, image.width - size);
+  const y = clamp(pointer.y - size / 2, 0, image.height - size);
+  const scale = (lens * zoom) / size; // the pane stays the same size even for a small picture
+  return {
+    size,
+    x,
+    y,
+    background: { x: -x * scale + 0, y: -y * scale + 0, width: image.width * scale, height: image.height * scale },
+  };
+}
+
+// How big the pane can be beside the picture: up to `max`, and no more than the room to the right.
+// 0 when there is too little room (a narrow window), and then there is no hover zoom.
+export function paneSize({ room, max = 480, min = 220 }) {
+  const size = Math.min(max, Math.floor(room));
+  return size >= min ? size : 0;
+}
