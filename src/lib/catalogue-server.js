@@ -15,15 +15,16 @@ async function fetchPublic(path, revalidateSeconds = 60) {
 
 // Any piece can be null if the API is unreachable; the page renders its empty states then.
 export async function getLandingData() {
-  const [featured, artworks, artists, masters, emerging] = await Promise.all([
+  const [featured, artworks, artists, masters, emerging, galleries] = await Promise.all([
     fetchPublic("/api/v1/artworks/featured"),
     fetchPublic("/api/v1/artworks?limit=12"),
     fetchPublic("/api/v1/artists?limit=6"),
     fetchPublic("/api/v1/artworks?tier=master&limit=6"),
     fetchPublic("/api/v1/artworks?tier=emerging&limit=6"),
+    fetchPublic("/api/v1/exhibitions"),
   ]);
   // The guest sample is newest-first across tiers, so each tier is asked for separately.
-  return { featured, artworks, artists, masters, emerging };
+  return { featured, artworks, artists, masters, emerging, galleries };
 }
 
 // One public record for a server-rendered page. A logged-out request only sees the teaser set, so

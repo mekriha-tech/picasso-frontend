@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import GatedAction from "@/components/GatedAction";
+import GalleryChooser from "@/components/GalleryChooser";
 import Logo from "@/components/Logo";
 import GalleryWall from "@/components/home/GalleryWall";
 import HomeHeader from "@/components/home/HomeHeader";
@@ -182,12 +182,7 @@ export default function HomePage() {
               <p className="text-sm text-white/75">Walk through the exhibition.</p>
             </div>
             <div className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:flex sm:w-auto">
-              <GatedAction
-                className={`${pill} whitespace-nowrap bg-white font-medium text-brand`}
-                onAllowed={() => router.push("/gallery")}
-              >
-                Enter the gallery
-              </GatedAction>
+              <GalleryChooser className={`${pill} whitespace-nowrap bg-white text-center font-medium text-brand`} galleries={galleries} />
               {/* Artists only. Others find "Request for Artist profile" in the footer. */}
               {isArtist && (
                 <Link href="/studio/artworks/new" className={`${pill} whitespace-nowrap border border-white/70 text-center`}>

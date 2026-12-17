@@ -30,7 +30,7 @@ describe("home page", () => {
 
     const dark = container.querySelectorAll("[class~='bg-neutral-950'], [class~='bg-black']");
     expect(dark).toHaveLength(1);
-    expect(within(dark[0]).getByRole("button", { name: "Enter the gallery" })).toBeInTheDocument();
+    expect(within(dark[0]).getByRole("link", { name: "Enter the gallery" })).toBeInTheDocument();
     expect(within(dark[0]).queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
 
     const wall = within(dark[0]).getByRole("region", { name: "Preview of the virtual gallery" });
@@ -58,7 +58,7 @@ describe("the second action on the VR gallery card", () => {
   it("offers anyone else only the gallery, and keeps the artist request link in the footer", async () => {
     mockApi(routes(BUYER_ME));
     const { container } = render(<HomePage />);
-    await screen.findByRole("button", { name: "Enter the gallery" });
+    await screen.findByRole("link", { name: "Enter the gallery" });
     expect(screen.queryByRole("link", { name: /Submit Artwork|Become an artist/ })).not.toBeInTheDocument();
     const footer = within(container.querySelector("footer"));
     expect(await footer.findByRole("link", { name: "Request for Artist profile" })).toHaveAttribute("href", "/become-an-artist");
@@ -79,6 +79,16 @@ describe("art exhibitions", () => {
     const { container } = render(<HomePage />);
     expect(await screen.findByRole("link", { name: "Monsoon Light" })).toHaveAttribute("href", "/gallery?g=monsoon");
     expect(container).not.toHaveTextContent(/exhibitions are coming soon/i);
+  });
+
+  it("makes the banner button a list of galleries when there are several", async () => {
+    mockApi(routes({ body: { items: [{ slug: "a", title: "First", locked: false }, { slug: "b", title: "Second", locked: false }] } }));
+    const user = userEvent.setup();
+    render(<HomePage />);
+    const button = await screen.findByRole("button", { name: /Enter the gallery/ });
+    await user.click(button);
+    const list = document.getElementById(button.getAttribute("aria-controls"));
+    expect(within(list).getByRole("link", { name: "Second" })).toHaveAttribute("href", "/gallery?g=b");
   });
 
   it.each([
