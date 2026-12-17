@@ -5,6 +5,7 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ArtImage from "@/components/ArtImage";
 import ArtworkViewer from "@/components/ArtworkViewer";
+import HoverZoom from "@/components/HoverZoom";
 import CertificateBadge from "@/components/CertificateBadge";
 import MasterBadge from "@/components/MasterBadge";
 import { CurrencyChoice, Estimate, useRegion } from "@/components/Price";
@@ -148,6 +149,7 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
     body = (
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 md:grid-cols-[3fr_2fr]">
         <div>
+          <HoverZoom src={current.url}>
           <div className="flex justify-center bg-muted">
             {current.url ? (
               <button
@@ -171,6 +173,7 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
               <ArtImage src={null} alt={a.title} fallbackClassName="h-80 w-full" />
             )}
           </div>
+          </HoverZoom>
           {zooming && photos.length > 0 && (
             <ArtworkViewer
               images={photos}
