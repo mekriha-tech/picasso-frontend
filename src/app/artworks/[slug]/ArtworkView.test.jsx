@@ -170,7 +170,10 @@ describe("a visitor outside India", () => {
       </PriceProvider>,
     );
   }
-  afterEach(() => window.localStorage.removeItem("canvico_currency"));
+  afterEach(() => {
+    window.localStorage.removeItem("canvico_currency");
+    window.localStorage.removeItem("canvico_ip_country");
+  });
 
   it("sees an estimate, is asked to enquire first, and can still buy for an Indian address", async () => {
     const user = userEvent.setup();
@@ -220,6 +223,8 @@ describe("a visitor outside India", () => {
     expect(screen.getByText("Shipping within India included.")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Request a shipping quote" })).not.toBeInTheDocument();
     expect(screen.queryByText(/^about /)).not.toBeInTheDocument();
+    // The currency control is there for everyone, on rupees by default.
+    expect(screen.getByLabelText("Show estimates in")).toHaveValue("INR");
   });
 });
 
