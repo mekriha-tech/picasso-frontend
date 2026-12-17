@@ -2,6 +2,7 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import LegalLinks from "@/components/legal/LegalLinks";
 import ArtworkCard from "@/components/ArtworkCard";
+import GalleryChooser from "@/components/GalleryChooser";
 import LandingGate from "@/components/home/LandingGate";
 import SiteHeader from "@/components/home/SiteHeader";
 import VrPreview from "@/components/home/VrPreview";
@@ -15,7 +16,7 @@ export const metadata = { alternates: { canonical: "/" } };
 const btn = "rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground";
 
 export default async function LandingPage() {
-  const { artworks, masters, emerging } = await getLandingData();
+  const { artworks, masters, emerging, galleries } = await getLandingData();
   const items = artworks?.items ?? [];
   const masterItems = masters?.items ?? [];
   const emergingItems = emerging?.items ?? [];
@@ -43,9 +44,10 @@ export default async function LandingPage() {
           <p className="mt-4 max-w-xl text-muted-foreground">
             Canvico is an online gallery of original art and the artists who make it. Browse a selection below. Create a free account to see the full collection.
           </p>
-          <Link href="/gallery" className={`${btn} mt-6 inline-block`}>
-            Enter Gallery
-          </Link>
+          {/* One button. With several galleries it opens a list; a guest can enter the first, the rest ask for a login. */}
+          <div className="mt-6 inline-block">
+            <GalleryChooser className={btn} label="Enter Gallery" align="left" galleries={galleries?.items ?? []} />
+          </div>
         </section>
 
         {/* No button of its own: Enter Gallery is just above, and the pictures lead there too. */}
