@@ -78,7 +78,10 @@ export default function PrivacyPage() {
             Your browser’s local storage holds a note that you have signed in on this device. It contains no password
             or sign-in key.
           </li>
-          <li>If you pick a currency for price estimates, local storage also remembers that choice.</li>
+          <li>
+            If you pick a currency for price estimates, local storage also remembers that choice, and the country found
+            from your IP address (kept for a day).
+          </li>
         </ul>
         <p>We do not use advertising or analytics cookies.</p>
       </Part>
@@ -95,6 +98,11 @@ export default function PrivacyPage() {
             Razorpay processes payments. You enter your card or other payment details in Razorpay’s own window, so we
             do not see or store them. Razorpay tells us whether a payment succeeded and gives us a payment reference,
             and it receives your name, email address and phone number to process the payment, under its own policies.
+          </li>
+          <li>
+            Once a day, your browser asks Cloudflare’s public trace service which country your IP address is in, to
+            pick the currency for price estimates. Only your own IP address is sent, and the answer is kept in local
+            storage.
           </li>
           <li>The virtual gallery is shown inside the page by FlipHTML5.</li>
         </ul>
