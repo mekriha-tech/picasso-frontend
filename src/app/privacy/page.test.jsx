@@ -40,6 +40,11 @@ describe("what the pages say", () => {
     expect(main).toHaveTextContent("We do not sell your personal information");
   });
 
+  it("names the daily IP lookup that picks the estimate currency", () => {
+    render(<PrivacyPage />);
+    expect(screen.getByRole("main")).toHaveTextContent("Cloudflare’s public trace service which country your IP address is in");
+  });
+
   it("terms describe buying, with prices in INR", () => {
     render(<TermsPage />);
     expect(screen.getByRole("main")).toHaveTextContent("You can buy an artwork that is shown as for sale");
