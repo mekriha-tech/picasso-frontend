@@ -13,6 +13,12 @@ export const metadata = {
   applicationName: "Canvico",
   openGraph: { siteName: "Canvico", type: "website" },
   twitter: { card: "summary_large_image" },
+  // Pages stay indexable, but Google Images is asked not to list the artwork pictures, and "noai,
+  // noimageai" asks AI crawlers not to use them. These are requests, not enforcement. og:image is
+  // kept so link previews (WhatsApp, social) still work. Pages that set their own robots (the
+  // private ones) replace this.
+  robots: { index: true, follow: true, noimageindex: true },
+  other: { robots: "noai, noimageai" },
 };
 
 export default async function RootLayout({ children }) {

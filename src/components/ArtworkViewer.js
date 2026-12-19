@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { PROTECT_CLASS, protectProps } from "@/lib/protect";
 import { isZoomed, panBy, resolveView, zoomAt, zoomLimits } from "@/lib/zoom";
 
 const STEP = 1.4; // one button press or +/- key
@@ -131,13 +132,13 @@ function Stage({ src, alt, onSwipe, apiRef }) {
           <img
             src={src}
             alt={alt}
-            draggable={false}
+            {...protectProps}
             onLoad={(e) => {
               setImage({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight });
               setStage(measure());
             }}
             onError={() => setFailed(true)}
-            className="absolute left-1/2 top-1/2 max-w-none"
+            className={`absolute left-1/2 top-1/2 max-w-none ${PROTECT_CLASS}`}
             style={
               shown
                 ? {
