@@ -19,6 +19,9 @@ export default function LegalLinks({ className = "" }) {
       <Link href="/shipping" className={link}>
         Shipping and delivery
       </Link>
+      <Link href="/copyright" className={link}>
+        Copyright
+      </Link>
       <Link href="/contact" className={link}>
         Contact
       </Link>

@@ -174,6 +174,7 @@ export default function ArtworkView({ initial = null, initialState = "loading" }
             )}
           </div>
           </HoverZoom>
+          {a.artist?.display_name && <p className="mt-2 text-xs text-muted-foreground">© {a.artist.display_name}</p>}
           {zooming && photos.length > 0 && (
             <ArtworkViewer
               images={photos}

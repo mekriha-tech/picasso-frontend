@@ -24,6 +24,15 @@ export default function TermsPage() {
           You may look at the site for your own enjoyment. Artworks, images and text belong to the artists or to
           Canvico. Do not copy, resell or reuse them without the owner’s permission.
         </p>
+        <p>
+          Artists keep the copyright in their work. Images on Canvico are shown for viewing only. You may not copy,
+          download, scrape or use them, or the text on the site, to train or feed an AI system, without written
+          permission from the owner. More on our{" "}
+          <Link href="/copyright" className="underline underline-offset-2">
+            copyright page
+          </Link>
+          , which also says how to report a copyright problem.
+        </p>
       </Part>
 
       <Part title="Buying">
