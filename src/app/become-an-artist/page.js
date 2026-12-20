@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import SiteHeader from "@/components/home/SiteHeader";
 import WorkSlot from "@/components/artist-request/WorkSlot";
+import LicenceCheckbox from "@/components/LicenceCheckbox";
+import ProtectionNotice from "@/components/ProtectionNotice";
 import {
   getMyApplication,
   removeWorkPhoto,
@@ -16,6 +18,7 @@ import {
 import { loadCurrentUser } from "@/lib/auth-api";
 import { ApiError, errorMessage } from "@/lib/errors";
 import { cleanPhone } from "@/lib/india";
+import { licenceError } from "@/lib/licence";
 import { loginPath } from "@/lib/redirect";
 import { checkImageFile } from "@/lib/upload";
 import useFreshUser from "@/lib/useFreshUser";
@@ -75,6 +78,8 @@ export default function BecomeAnArtistPage() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [licence, setLicence] = useState(false);
+  const [licenceMessage, setLicenceMessage] = useState(null);
   const [checking, setChecking] = useState(false);
   const refs = useRef({});
   const [slots, setSlots] = useState(() => slotsFrom(null));
@@ -189,6 +194,7 @@ export default function BecomeAnArtistPage() {
     untitled.forEach((missing, i) => setSlot(i, { titleError: missing ? "Give this work a title." : null }));
     setErrors(found);
     setFormError(null);
+    setLicenceMessage(null);
     const first = ["name", "phone", "email"].find((k) => found[k]);
     if (first) return refs.current[first]?.focus();
     if (untitled.some(Boolean)) return refs.current[`work${untitled.indexOf(true)}`]?.focus();
@@ -204,10 +210,13 @@ export default function BecomeAnArtistPage() {
         setFormError("A photo didn’t upload. Try again, or remove it to send without it.");
         return;
       }
-      setApp(await submitApplication());
+      setApp(await submitApplication(licence));
       setState({ step: "review" });
     } catch (err) {
-      if (err instanceof ApiError) {
+      const refused = licenceError(err);
+      if (refused) {
+        setLicenceMessage(refused);
+      } else if (err instanceof ApiError) {
         // The backend's words, next to the field they are about when it names one.
         const mapped = {};
         if (err.fields.phone) mapped.phone = err.fields.phone;
@@ -389,6 +398,7 @@ export default function BecomeAnArtistPage() {
               <fieldset className="space-y-3">
                 <legend className="text-sm font-medium">Your work (optional)</legend>
                 <p className="text-sm text-muted-foreground">Add up to 2 photos of your paintings.</p>
+                <ProtectionNotice />
                 {slots.map((slot, i) => (
                   <WorkSlot
                     key={i}
@@ -406,6 +416,10 @@ export default function BecomeAnArtistPage() {
                   />
                 ))}
               </fieldset>
+
+              {!app?.licence_accepted_at && (
+                <LicenceCheckbox checked={licence} onChange={setLicence} error={licenceMessage} disabled={busy} />
+              )}
 
               {formError && (
                 <p role="alert" className="text-sm text-destructive">

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import LicenceCheckbox from "@/components/LicenceCheckbox";
 import { StatusBadge } from "@/components/studio/StatusBadge";
 import { STATUS_LABELS, canPublish, canUnlist, hasReview, publishChecklist } from "@/lib/artwork-status";
 import { errorMessage } from "@/lib/errors";
+import { licenceError } from "@/lib/licence";
 import { publishMyArtwork, submitMyArtwork, unlistMyArtwork, withdrawMyArtwork } from "@/lib/studio-api";
 
 const solid = "min-h-11 w-full rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:opacity-50";
@@ -13,9 +15,12 @@ const outline = "min-h-11 w-full rounded-full border border-border-strong px-6 t
 // Where the work is in its life, and the one step the artist can take next. With review
 // (picasso-backend#59): submit -> in review (withdraw) -> published <-> unlisted. Without it:
 // publish / unlist. The server remains the authority: its 409 copy is shown verbatim.
-export default function PublishPanel({ artwork, imageCount, dirty = false, onChanged }) {
+// licenceAccepted: from GET /studio/overview (false = show the licence box; undefined = unknown, hide it).
+export default function PublishPanel({ artwork, imageCount, dirty = false, licenceAccepted, onLicenceAccepted, onChanged }) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState(null);
+  const [licence, setLicence] = useState(false);
+  const [licenceMessage, setLicenceMessage] = useState(null);
   const review = hasReview(artwork);
   const { status } = artwork;
 
@@ -31,11 +36,15 @@ export default function PublishPanel({ artwork, imageCount, dirty = false, onCha
   async function run(action, nextStatus) {
     setWorking(true);
     setError(null);
+    setLicenceMessage(null);
     try {
-      const result = await action(artwork.id);
+      const result = await action(artwork.id, licence);
+      if (licence && submitting) onLicenceAccepted?.();
       onChanged?.({ ...artwork, status: nextStatus, ...result });
     } catch (err) {
-      setError(errorMessage(err));
+      const refused = submitting ? licenceError(err) : null;
+      if (refused) setLicenceMessage(refused);
+      else setError(errorMessage(err));
     } finally {
       setWorking(false);
     }
@@ -90,6 +99,9 @@ export default function PublishPanel({ artwork, imageCount, dirty = false, onCha
               </li>
             ))}
           </ul>
+          {submitting && licenceAccepted === false && (
+            <LicenceCheckbox checked={licence} onChange={setLicence} error={licenceMessage} disabled={working} />
+          )}
           {saveFirst(submitting ? "submitting" : "publishing")}
           {submitting
             ? step("Submit for review", "Submitting…", submitMyArtwork, "pending_review", { disabled: !ready || dirty })

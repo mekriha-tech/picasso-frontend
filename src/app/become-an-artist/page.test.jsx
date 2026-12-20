@@ -87,6 +87,38 @@ describe("/become-an-artist", () => {
     expect(screen.queryByLabelText("Display name")).not.toBeInTheDocument();
   });
 
+  it("shows the protection notice and sends licence_accepted when the box is ticked", async () => {
+    loggedIn();
+    const api = mockApi({ [ME]: { body: COLLECTOR }, [GET_APP]: NONE, [SAVE]: { body: { id: "a-1", status: "draft" } }, [SUBMIT]: { body: submitted() } });
+    render(<BecomeAnArtistPage />);
+    const user = userEvent.setup();
+    await screen.findByLabelText("Display name");
+    expect(screen.getByRole("heading", { name: "How we protect your work" })).toBeInTheDocument();
+    await fill(user);
+    await user.click(screen.getByRole("checkbox", { name: /These works are my own/ }));
+    await user.click(screen.getByRole("button", { name: "Send request" }));
+    await screen.findByRole("heading", { name: "Thank you, your request is with us" });
+    expect(api.calls(SUBMIT)[0].body).toEqual({ licence_accepted: true });
+  });
+
+  it("does not need the box while enforcement is off, and shows the backend's message beside it on a 422", async () => {
+    loggedIn();
+    const api = mockApi({
+      [ME]: { body: COLLECTOR },
+      [GET_APP]: NONE,
+      [SAVE]: { body: { id: "a-1", status: "draft" } },
+      [SUBMIT]: { status: 422, body: { detail: { licence_accepted: ["Please confirm the licence."] } } },
+    });
+    render(<BecomeAnArtistPage />);
+    const user = userEvent.setup();
+    await screen.findByLabelText("Display name");
+    await fill(user);
+    await user.click(screen.getByRole("button", { name: "Send request" }));
+    expect(await screen.findByText("Please confirm the licence.")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /These works are my own/ })).toHaveAttribute("aria-invalid", "true");
+    expect(api.calls(SUBMIT)).toHaveLength(1);
+  });
+
   it("shows the status instead of the form when a request is already submitted", async () => {
     loggedIn();
     mockApi({ [ME]: { body: COLLECTOR }, [GET_APP]: { body: submitted({ status: "under_review" }) } });

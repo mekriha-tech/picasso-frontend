@@ -9,7 +9,8 @@ import ImageManager from "@/components/studio/ImageManager";
 import PublishPanel from "@/components/studio/PublishPanel";
 import { isRemoved, permissions } from "@/lib/artwork-status";
 import { errorMessage } from "@/lib/errors";
-import { getMyArtwork, listMyImages } from "@/lib/studio-api";
+import ProtectionNotice from "@/components/ProtectionNotice";
+import { getMyArtwork, getStudioOverview, listMyImages } from "@/lib/studio-api";
 
 function NotFound() {
   return (
@@ -29,6 +30,8 @@ function EditArtwork({ id }) {
   const [images, setImages] = useState([]);
   const [state, setState] = useState({ status: "loading", error: null }); // loading | ok | notfound | error
   const [dirty, setDirty] = useState(false);
+  // Has the artist accepted the licence? undefined until known (the box stays hidden if the call fails).
+  const [licenceAccepted, setLicenceAccepted] = useState(undefined);
 
   useEffect(() => {
     let live = true;
@@ -50,6 +53,16 @@ function EditArtwork({ id }) {
       live = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    let live = true;
+    getStudioOverview()
+      .then((o) => live && setLicenceAccepted(o.licence_accepted === false ? false : true))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const onDirtyChange = useCallback((value) => setDirty(value), []);
 
@@ -93,6 +106,7 @@ function EditArtwork({ id }) {
       </div>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="space-y-8 rounded-2xl bg-card p-5 sm:p-8">
+          <ProtectionNotice />
           <ImageManager
             artworkId={artwork.id}
             title={artwork.title}
@@ -110,7 +124,14 @@ function EditArtwork({ id }) {
         </div>
         <div className="space-y-5">
           <div className="rounded-2xl bg-card">
-            <PublishPanel artwork={artwork} imageCount={images.length} dirty={dirty} onChanged={merge} />
+            <PublishPanel
+              artwork={artwork}
+              imageCount={images.length}
+              dirty={dirty}
+              licenceAccepted={licenceAccepted}
+              onLicenceAccepted={() => setLicenceAccepted(true)}
+              onChanged={merge}
+            />
           </div>
           <div className="rounded-2xl bg-card">
             <DeleteArtwork artwork={artwork} onDeleted={() => router.push("/studio/artworks")} />

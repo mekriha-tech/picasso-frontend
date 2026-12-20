@@ -1,5 +1,6 @@
 import { authedRequest } from "./auth-api";
 import { ApiError } from "./errors";
+import { licenceBody } from "./licence";
 import { uploadFile } from "./upload";
 
 // Every call the artist studio makes to the backend lives here, so a contract change is a
@@ -71,7 +72,8 @@ export const updateMyArtwork = (id, values) => authedRequest(artworkPath(id), { 
 
 export const publishMyArtwork = (id) => authedRequest(`${artworkPath(id)}/publish`, { method: "POST" });
 
-export const submitMyArtwork = (id) => authedRequest(`${artworkPath(id)}/submit`, { method: "POST" });
+export const submitMyArtwork = (id, licenceAccepted = false) =>
+  authedRequest(`${artworkPath(id)}/submit`, { method: "POST", ...licenceBody(licenceAccepted) });
 
 export const withdrawMyArtwork = (id) => authedRequest(`${artworkPath(id)}/withdraw`, { method: "POST" });
 
