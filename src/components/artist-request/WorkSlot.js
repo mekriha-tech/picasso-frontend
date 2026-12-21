@@ -1,5 +1,6 @@
 "use client";
 
+import { PROTECT_CLASS, protectProps } from "@/lib/protect";
 import { IMAGE_LIMITS_TEXT, IMAGE_TYPES } from "@/lib/upload";
 
 const inputCls =
@@ -39,7 +40,12 @@ export default function WorkSlot({ index, photo, title, titleError, titleRef, er
       {photo ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo} alt={title ? `Preview of ${title}` : `Preview of work ${n}`} className="max-h-56 w-full rounded-md bg-muted object-contain" />
+          <img
+            src={photo}
+            alt={title ? `Preview of ${title}` : `Preview of work ${n}`}
+            {...protectProps}
+            className={`max-h-56 w-full rounded-md bg-muted object-contain ${PROTECT_CLASS}`}
+          />
           {uploading && (
             <div role="status" className="mt-2 text-sm text-muted-foreground">
               Uploading… {Math.round(progress * 100)}%

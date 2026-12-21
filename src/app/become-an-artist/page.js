@@ -16,6 +16,7 @@ import {
   uploadWorkPhoto,
 } from "@/lib/artist-application-api";
 import { loadCurrentUser } from "@/lib/auth-api";
+import { PROTECT_CLASS, protectProps } from "@/lib/protect";
 import { ApiError, errorMessage } from "@/lib/errors";
 import { cleanPhone } from "@/lib/india";
 import { licenceError } from "@/lib/licence";
@@ -297,7 +298,13 @@ export default function BecomeAnArtistPage() {
                   <dd className="flex flex-wrap justify-end gap-2">
                     {app.works.map((w) => (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img key={w.slot_index} src={w.preview_url ?? w.image_url} alt={w.title} className="h-16 w-16 rounded object-cover" />
+                      <img
+                        key={w.slot_index}
+                        src={w.preview_url ?? w.image_url}
+                        alt={w.title}
+                        {...protectProps}
+                        className={`h-16 w-16 rounded object-cover ${PROTECT_CLASS}`}
+                      />
                     ))}
                   </dd>
                 </div>

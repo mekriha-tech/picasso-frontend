@@ -1,4 +1,5 @@
 import "./globals.css";
+import ImageGuard from "@/components/ImageGuard";
 import PriceProvider from "@/components/Price";
 import SessionGuard from "@/components/SessionGuard";
 import SiteFooter from "@/components/SiteFooter";
@@ -26,6 +27,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
+        <ImageGuard />
         <PriceProvider rates={rates}>
           <SessionGuard>
             {children}
