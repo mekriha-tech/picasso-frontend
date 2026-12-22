@@ -94,6 +94,7 @@ describe("/become-an-artist", () => {
     const user = userEvent.setup();
     await screen.findByLabelText("Display name");
     expect(screen.getByRole("heading", { name: "How we protect your work" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Read the FAQ" })).toHaveAttribute("href", "/faq");
     await fill(user);
     await user.click(screen.getByRole("checkbox", { name: /These works are my own/ }));
     await user.click(screen.getByRole("button", { name: "Send request" }));

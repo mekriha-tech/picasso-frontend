@@ -46,7 +46,11 @@ export default function ContactPage() {
           <Link href="/privacy" className="underline underline-offset-2">
             Privacy policy
           </Link>{" "}
-          may already answer your question.
+          may already answer your question. Artists can also read how we protect their work in the{" "}
+          <Link href="/faq" className="underline underline-offset-2">
+            questions and answers
+          </Link>
+          .
         </p>
       </Part>
     </LegalPage>

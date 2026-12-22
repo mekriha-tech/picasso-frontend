@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import ProtectionCard from "@/components/ProtectionCard";
 import { StatusBadge } from "@/components/studio/StatusBadge";
 import { useStudioUser } from "@/components/studio/StudioShell";
 import { hasPublicWork } from "@/lib/artist-self";
@@ -58,6 +59,7 @@ export default function StudioOverviewPage() {
           You’ll appear publicly once your first artwork is approved.
         </p>
       )}
+      {overview && Object.values(overview.by_status).every((n) => n === 0) && <ProtectionCard dismissible />}
       <ul className="grid gap-3 sm:grid-cols-2">
         <li>
           <Link href="/studio/artworks" className={card}>

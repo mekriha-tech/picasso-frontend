@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import SiteHeader from "@/components/home/SiteHeader";
 import WorkSlot from "@/components/artist-request/WorkSlot";
 import LicenceCheckbox from "@/components/LicenceCheckbox";
+import ProtectionCard from "@/components/ProtectionCard";
 import ProtectionNotice from "@/components/ProtectionNotice";
 import {
   getMyApplication,
@@ -360,6 +361,7 @@ export default function BecomeAnArtistPage() {
             <p className="mt-3 text-sm text-muted-foreground">
               Tell us how to reach you. We’ll review your request and get back to you.
             </p>
+            <ProtectionCard className="mt-6" />
             <form onSubmit={onSubmit} noValidate className="mt-6 space-y-5 rounded-2xl bg-card p-5 sm:p-8">
               <Field id="ar-name" label="Display name" hint="The name shown on your artist page." error={errors.name}>
                 <input
