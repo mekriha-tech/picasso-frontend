@@ -128,6 +128,36 @@ describe("published galleries", () => {
     expect(await screen.findByTitle("Room one")).toBeInTheDocument();
   });
 
+  it("lets a headset use the embed and offers the tour in its own tab", async () => {
+    mockApi(guestRoutes);
+    await show();
+    expect(screen.getByTitle("Room one").getAttribute("allow")).toBe("fullscreen; autoplay; xr-spatial-tracking");
+    const link = screen.getByRole("link", { name: "Open in a new tab (best for VR headsets)" });
+    expect(link).toHaveAttribute("href", "https://tour.example/one");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByText(/Using a VR headset\?/)).toHaveTextContent("then look for the VR or Enter VR button inside it.");
+  });
+
+  it("has no headset link for a locked gallery or one of our own rooms", async () => {
+    window.history.replaceState(null, "", "/gallery?g=two");
+    mockApi(guestRoutes);
+    const locked = await show();
+    await screen.findByRole("link", { name: "Log in to enter" });
+    expect(screen.queryByRole("link", { name: "Open in a new tab (best for VR headsets)" })).not.toBeInTheDocument();
+    locked.unmount();
+    window.history.replaceState(null, "", "/");
+    const ours = card("own", { viewer_kind: "first_party" });
+    mockApi({
+      [LIST]: { body: { items: [ours] } },
+      "GET /api/v1/exhibitions/own": { body: { ...ours, artworks: [{ id: "a", slug: "a", title: "Work a", wall_position: 1, artist: { display_name: "E" } }] } },
+    });
+    await show();
+    await screen.findByRole("heading", { name: "Work a" });
+    expect(screen.queryByRole("link", { name: "Open in a new tab (best for VR headsets)" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Using a VR headset/)).not.toBeInTheDocument();
+  });
+
   it("frames nothing that is not https", async () => {
     mockApi({ [LIST]: { body: { items: [card("one")] } }, "GET /api/v1/exhibitions/one": { body: open("one", { vr_tour_url: "javascript:alert(1)" }) } });
     await show();

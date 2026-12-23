@@ -46,7 +46,7 @@ export default function GalleryContent({ gallery, detail, failed, guest }) {
     );
   }
   const tour = detail.viewer_kind === "vendor_embed" && httpsUrl(detail.vr_tour_url);
-  if (tour) return <VrGallery key={tour} title={detail.title} url={tour} loginHref={guest ? loginPath("/gallery") : null} />;
+  if (tour) return <VrGallery key={tour} title={detail.title} url={tour} loginHref={guest ? loginPath("/gallery") : null} headset />;
   // Canvico's own rooms have no 3D viewer yet: hang the works as a flat wall, in order.
   if (detail.viewer_kind === "first_party" && detail.artworks?.length) {
     return (

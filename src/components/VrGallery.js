@@ -37,7 +37,9 @@ function inertAround(node) {
 // re-created, only its container is restyled, so the visitor keeps their place in the gallery.
 //
 // `loginHref` is set for guests: the overlay then carries the page's login prompt, which it covers.
-export default function VrGallery({ title = VR_GALLERY.title, url = VR_GALLERY.url, loginHref = null }) {
+// `headset` is set for a vendor_embed gallery from the API: the viewer may then use the headset
+// sensors, and we offer the tour in its own tab, which headset browsers handle better than a frame.
+export default function VrGallery({ title = VR_GALLERY.title, url = VR_GALLERY.url, loginHref = null, headset = false }) {
   // Read from the browser, so false on the server and until hydrated; the answer never changes.
   const needsButton = useSyncExternalStore(subscribeNever, viewerLacksFullscreenButton, () => false);
   const [open, setOpen] = useState(false);
@@ -107,7 +109,7 @@ export default function VrGallery({ title = VR_GALLERY.title, url = VR_GALLERY.u
             src={url}
             title={title}
             className="min-h-0 w-full flex-1 border-0"
-            allow="fullscreen; autoplay"
+            allow={headset ? "fullscreen; autoplay; xr-spatial-tracking" : "fullscreen; autoplay"}
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
             sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
@@ -125,11 +127,27 @@ export default function VrGallery({ title = VR_GALLERY.title, url = VR_GALLERY.u
             Full screen
           </button>
         )}
+        {headset && url.startsWith("https://") && (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 items-center rounded-full border border-border-strong px-6 text-sm font-medium"
+          >
+            Open in a new tab (best for VR headsets)
+          </a>
+        )}
         <p className="text-sm text-muted-foreground">
           {needsButton
             ? "Use the controls inside the gallery to look around, or press Full screen."
             : "Use the controls inside the gallery to look around, or use its full screen button."}
         </p>
+        {headset && url.startsWith("https://") && (
+          <p className="w-full text-sm text-muted-foreground">
+            Using a VR headset? Open the gallery in the headset&apos;s browser with this link, then look for the VR or
+            Enter VR button inside it.
+          </p>
+        )}
       </div>
     </>
   );
