@@ -21,8 +21,9 @@ The public preview shows a selection of the newest and featured works. Logging i
 - [Refunds](https://canvico.com/refunds)
 - [Terms](https://canvico.com/terms)
 - [Privacy](https://canvico.com/privacy)
+- [Copyright](https://canvico.com/copyright)
 - [Contact](https://canvico.com/contact)
 
 ## Using this content
 
-Artworks are the property of their artists. Please link to the page and credit the artist and Canvico when you describe or quote a work. Search and answer assistants are welcome; use of the site's images or text to train AI models is not permitted (see robots.txt).
+Artworks are the property of their artists. Images are shown for viewing only and are not licensed for AI training, copying or reuse. Please link to the page and credit the artist and Canvico when you describe or quote a work. Use of the site's images or text to train AI models is not permitted. See robots.txt for which crawlers are allowed.

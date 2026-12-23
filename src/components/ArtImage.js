@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PROTECT_CLASS, protectProps } from "@/lib/protect";
 
 // Plain <img> rather than next/image: artwork URLs come from arbitrary hosts. Falls back to a
 // neutral placeholder when the URL is missing or fails to load.
@@ -27,7 +28,8 @@ export default function ArtImage({ src, alt, className = "", fallbackClassName =
       alt={alt}
       loading={eager ? "eager" : "lazy"}
       onError={() => setFailed(true)}
-      className={className}
+      {...protectProps}
+      className={`${className} ${PROTECT_CLASS}`}
     />
   );
 }

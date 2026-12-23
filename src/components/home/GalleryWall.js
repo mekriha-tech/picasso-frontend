@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { cardImage } from "@/lib/images";
+import { PROTECT_CLASS, protectProps } from "@/lib/protect";
 
 const MAX_WORKS = 10;
 const SECONDS_PER_ROOM = 12; // rooms are about twice as wide as a painting
@@ -77,7 +78,8 @@ export default function GalleryWall({ works, tone = "dark" }) {
               src={cardImage(work)}
               alt={copy ? "" : work.title}
               onError={() => setBroken((ids) => [...ids, work.id])}
-              className="block h-32 w-auto min-w-20 max-w-52 object-contain md:h-48 md:min-w-24 md:max-w-80"
+              {...protectProps}
+              className={`block h-32 w-auto min-w-20 max-w-52 object-contain md:h-48 md:min-w-24 md:max-w-80 ${PROTECT_CLASS}`}
             />
           </Link>
         </li>

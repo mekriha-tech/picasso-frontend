@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PROTECT_CLASS, protectProps } from "@/lib/protect";
 
 function initials(name) {
   const parts = String(name ?? "").trim().split(/\s+/).filter(Boolean);
@@ -35,7 +36,8 @@ export default function Avatar({ src, name, size = 40, decorative = false, class
       height={size}
       style={{ width: size, height: size }}
       onError={() => setFailed(true)}
-      className={`shrink-0 rounded-full object-cover ${className}`}
+      {...protectProps}
+      className={`shrink-0 rounded-full object-cover ${PROTECT_CLASS} ${className}`}
     />
   );
 }

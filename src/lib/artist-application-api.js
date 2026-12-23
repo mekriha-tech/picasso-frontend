@@ -1,4 +1,5 @@
 import { authedRequest } from "./auth-api";
+import { licenceBody } from "./licence";
 import { uploadFile } from "./upload";
 
 // The artist request ("application") calls, per picasso-backend#78 (docs/API_REFERENCE.md).
@@ -21,7 +22,9 @@ export async function getMyApplication() {
 }
 
 export const saveApplication = (values) => authedRequest("/api/v1/me/artist-application", { body: values });
-export const submitApplication = () => authedRequest("/api/v1/me/artist-application/submit", {});
+// licenceAccepted: the ticked licence box (backend#108); sent only when true.
+export const submitApplication = (licenceAccepted = false) =>
+  authedRequest("/api/v1/me/artist-application/submit", licenceBody(licenceAccepted));
 
 const work = (slot) => `/api/v1/me/artist-application/works/${slot}`;
 export const uploadWorkPhoto = (slot, file, { onProgress } = {}) =>

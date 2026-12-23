@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { PROTECT_CLASS } from "@/lib/protect";
 import { lensGeometry, paneSize } from "@/lib/zoom";
 
 const ZOOM = 3; // about 3x
@@ -83,7 +84,7 @@ export default function HoverZoom({ src, children }) {
           <div
             aria-hidden="true"
             data-testid="zoom-pane"
-            className="pointer-events-none absolute top-0 z-20 overflow-hidden border border-border bg-background shadow-xl"
+            className={`pointer-events-none absolute top-0 z-20 overflow-hidden border border-border bg-background shadow-xl ${PROTECT_CLASS}`}
             style={{
               left: `calc(100% + ${GAP}px)`,
               width: state.pane,

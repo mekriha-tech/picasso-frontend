@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/site";
 // AI_SEARCH_BOTS (or delete it). A crawler follows only the group that names it, so every group
 // repeats the private paths.
 
-const AI_SEARCH_BOTS = ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"];
+const AI_SEARCH_BOTS = ["Claude-SearchBot", "Claude-User", "Perplexity-User"];
 
 const AI_TRAINING_BOTS = [
   "GPTBot",
@@ -20,6 +20,16 @@ const AI_TRAINING_BOTS = [
   "anthropic-ai",
   "cohere-ai",
   "Meta-ExternalAgent",
+  // Added for image protection (frontend#110): the owner chose to block these too, including the
+  // search assistants OAI-SearchBot, ChatGPT-User and PerplexityBot.
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "PerplexityBot",
+  "Amazonbot",
+  "ImagesiftBot",
+  "Omgilibot",
+  "Diffbot",
+  "FacebookBot",
 ];
 
 // Needs a login or is the visitor's own: nothing for a crawler to index.

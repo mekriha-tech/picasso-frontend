@@ -35,6 +35,15 @@ describe("artwork page viewer", () => {
     expect(screen.getByRole("button", { name: "Show image 3" })).toHaveAttribute("aria-current", "true");
   });
 
+  it("credits the artist under the picture and protects the picture from casual saving", async () => {
+    mockApi({ "GET /api/v1/artworks/blue": { body: { ...ARTWORK, images: [photo(1)] } } });
+    render(<ArtworkPage />);
+    expect(await screen.findByText("© E")).toBeInTheDocument();
+    const img = screen.getByAltText("Photo 1");
+    expect(img).toHaveAttribute("draggable", "false");
+    expect(img.className).toContain("select-none");
+  });
+
   it("offers no viewer when there is no photo", async () => {
     mockApi({ "GET /api/v1/artworks/blue": { body: { ...ARTWORK, images: [], primary_image_url: null } } });
     render(<ArtworkPage />);
