@@ -28,3 +28,20 @@ describe("studio: not public yet", () => {
     expect(screen.queryByText(NOTICE)).not.toBeInTheDocument();
   });
 });
+
+describe("studio: the protection welcome card", () => {
+  const CARD = { name: "Your work is protected" };
+
+  it("greets an artist with no artworks yet", async () => {
+    show({ draft: 0, pending_review: 0, published: 0, reserved: 0, sold: 0 });
+    expect(await screen.findByRole("heading", CARD)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Read the FAQ" })).toHaveAttribute("href", "/faq");
+    expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
+  });
+
+  it("is not shown once there is any artwork", async () => {
+    show({ draft: 1, published: 0, reserved: 0, sold: 0 });
+    await screen.findByRole("region", { name: "By status" });
+    expect(screen.queryByRole("heading", CARD)).not.toBeInTheDocument();
+  });
+});

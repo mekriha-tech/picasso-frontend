@@ -21,7 +21,7 @@ describe("sitemap", () => {
     const urls = (await sitemap()).map((e) => e.url);
     expect(urls).toEqual(
       expect.arrayContaining(
-        ["/", "/gallery", "/artists", "/privacy", "/terms", "/refunds", "/shipping", "/contact", "/copyright", "/artists/elena-frost", "/artworks/sky", "/artworks/sea", "/artworks/rock"].map((p) => (p === "/" ? `${SITE_URL}/` : `${SITE_URL}${p}`)),
+        ["/", "/gallery", "/artists", "/privacy", "/terms", "/refunds", "/shipping", "/contact", "/copyright", "/faq", "/artists/elena-frost", "/artworks/sky", "/artworks/sea", "/artworks/rock"].map((p) => (p === "/" ? `${SITE_URL}/` : `${SITE_URL}${p}`)),
       ),
     );
     expect(urls.filter((u) => u.endsWith("/artworks/sky"))).toHaveLength(1);
