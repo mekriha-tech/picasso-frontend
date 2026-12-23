@@ -81,7 +81,9 @@ function Listing({ artwork }) {
   );
 }
 
-export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) {
+// onSaved(artwork, { created }) runs after a successful save and may return a promise: the form
+// stays busy (showing `busyLabel` when given) until it settles. Its own errors are the caller's.
+export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange, busyLabel = null }) {
   const create = !artwork;
   const [baseline, setBaseline] = useState(() => toFormValues(artwork));
   const [values, setValues] = useState(() => toFormValues(artwork));
@@ -127,13 +129,13 @@ export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) 
     setErrors({});
     setFormError(null);
     setSaving(true);
+    let result;
     try {
-      const result = create ? await createMyArtwork(payload) : await updateMyArtwork(artwork.id, payload);
+      result = create ? await createMyArtwork(payload) : await updateMyArtwork(artwork.id, payload);
       const next = toFormValues({ ...artwork, ...payload, ...result });
       setBaseline(next);
       setValues(next);
       setSaved(true);
-      onSaved?.({ ...artwork, ...result }, { created: create });
     } catch (err) {
       if (err instanceof ApiError) {
         setErrors(err.fields);
@@ -142,6 +144,11 @@ export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) 
       } else {
         setFormError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       }
+      setSaving(false);
+      return;
+    }
+    try {
+      await onSaved?.({ ...artwork, ...result }, { created: create });
     } finally {
       setSaving(false);
     }
@@ -176,7 +183,7 @@ export default function ArtworkForm({ artwork = null, onSaved, onDirtyChange }) 
             disabled={saving}
             className="min-h-12 rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground disabled:opacity-60"
           >
-            {saving ? "Saving…" : create ? "Create draft" : "Save changes"}
+            {saving ? (busyLabel ?? "Saving…") : create ? "Save draft" : "Save changes"}
           </button>
         )}
         {dirty && !saving && <p className="text-sm text-muted-foreground">You have unsaved changes.</p>}

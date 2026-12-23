@@ -32,7 +32,7 @@ describe("ArtworkForm", () => {
     render(<ArtworkForm onSaved={onSaved} />);
     await user.type(screen.getByLabelText(/^Title/), "Dawn");
     await user.type(screen.getByLabelText("Year"), "2025");
-    await user.click(screen.getByRole("button", { name: "Create draft" }));
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(api.calls(POST)[0].body).toEqual({ title: "Dawn", year: 2025 });
     expect(onSaved.mock.calls[0][1]).toEqual({ created: true });
@@ -59,7 +59,7 @@ describe("ArtworkForm", () => {
     render(<ArtworkForm />);
     await user.type(screen.getByLabelText("Year"), "24");
     await user.type(screen.getByLabelText("Width (cm)"), "wide");
-    await user.click(screen.getByRole("button", { name: "Create draft" }));
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
     expect(screen.getByLabelText(/^Title/)).toHaveAccessibleDescription(/Give the artwork a title/);
     expect(screen.getByLabelText("Year")).toHaveAccessibleDescription(/four-digit/);
     expect(screen.getByLabelText("Width (cm)")).toHaveAccessibleDescription(/centimetres/);

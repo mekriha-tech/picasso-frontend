@@ -10,6 +10,7 @@ import PublishPanel from "@/components/studio/PublishPanel";
 import { isRemoved, permissions } from "@/lib/artwork-status";
 import { errorMessage } from "@/lib/errors";
 import ProtectionNotice from "@/components/ProtectionNotice";
+import { forgetFailedUploads, peekFailedUploads } from "@/lib/pending-uploads";
 import { getMyArtwork, getStudioOverview, listMyImages } from "@/lib/studio-api";
 
 function NotFound() {
@@ -30,6 +31,9 @@ function EditArtwork({ id }) {
   const [images, setImages] = useState([]);
   const [state, setState] = useState({ status: "loading", error: null }); // loading | ok | notfound | error
   const [dirty, setDirty] = useState(false);
+  // Photos that did not upload when this draft was created (kept in memory by the Add page).
+  const [failedUploads] = useState(() => peekFailedUploads(id));
+  useEffect(() => () => forgetFailedUploads(id), [id]);
   // Has the artist accepted the licence? undefined until known (the box stays hidden if the call fails).
   const [licenceAccepted, setLicenceAccepted] = useState(undefined);
 
@@ -104,6 +108,12 @@ function EditArtwork({ id }) {
         </Link>
         <h1 className="mt-2 break-words text-2xl font-medium tracking-tight">{artwork.title || "Untitled"}</h1>
       </div>
+      {failedUploads.length > 0 && (
+        <p role="alert" className="rounded-md border border-destructive/40 p-3 text-sm">
+          Your draft is saved, but {failedUploads.length === 1 ? "1 photo" : `${failedUploads.length} photos`} didn&apos;t upload:{" "}
+          {failedUploads.map((f) => f.name).join(", ")}. Retry {failedUploads.length === 1 ? "it" : "them"} under Photos below.
+        </p>
+      )}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="space-y-8 rounded-2xl bg-card p-5 sm:p-8">
           <ProtectionNotice />
@@ -113,6 +123,7 @@ function EditArtwork({ id }) {
             images={images}
             onChange={setImages}
             lockedReason={permissions(artwork).photosWhy}
+            failedUploads={failedUploads}
           />
           <hr className="border-border" />
           <section aria-labelledby="details-title" className="space-y-4">

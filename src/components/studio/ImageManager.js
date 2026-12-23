@@ -14,10 +14,14 @@ const smallButton =
 // Photos of one artwork: multi-file upload (picker or drag and drop) with per-file progress and
 // the API's own error copy, reorder, set primary, delete. Each file is its own request, so one
 // failure never blocks the rest. `images` is owned by the parent; onChange takes an updater.
-export default function ImageManager({ artworkId, title, images, onChange, lockedReason = null }) {
+// failedUploads: files that did not upload when the draft was created ({ file, name, error }); they
+// start in the list as failed, each with its own Retry.
+export default function ImageManager({ artworkId, title, images, onChange, lockedReason = null, failedUploads = [] }) {
   const inputRef = useRef(null);
-  const nextKey = useRef(0);
-  const [queue, setQueue] = useState([]); // { key, file, name, status: waiting|uploading|error, progress, error }
+  const nextKey = useRef(failedUploads.length);
+  const [queue, setQueue] = useState(() =>
+    failedUploads.map((f, i) => ({ key: i + 1, file: f.file, name: f.name, status: "error", progress: 0, error: f.error, retryable: true })),
+  ); // { key, file, name, status: waiting|uploading|error, progress, error }
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false); // a reorder / primary / delete call is running
   const [error, setError] = useState(null);
