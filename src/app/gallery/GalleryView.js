@@ -9,7 +9,6 @@ import { getExhibition, listExhibitions } from "@/lib/exhibitions-api";
 import { loginPath } from "@/lib/redirect";
 import GalleryContent, { GalleryList, galleryPath } from "./GalleryContent";
 
-const NEXT = `next=${encodeURIComponent("/gallery")}`;
 
 // The first gallery is open to everyone, the others need a login (owner decision, frontend#91).
 // `initial` is what the server rendered for a guest; the browser re-reads it with the visitor's
@@ -72,12 +71,9 @@ export default function GalleryView({ initial = { items: [], detail: null } }) {
           </Link>
         }
         guest={
-          <>
-            <Link href={loginPath("/gallery")}>Log in</Link>
-            <Link href={`/signup?${NEXT}`} className="rounded-full bg-primary px-4 py-2 text-primary-foreground">
-              Sign up
-            </Link>
-          </>
+          <Link href={loginPath("/gallery")} className="rounded-full bg-primary px-4 py-2 text-primary-foreground">
+            Log in
+          </Link>
         }
       />
       <main className="mx-auto max-w-7xl px-6 py-8">

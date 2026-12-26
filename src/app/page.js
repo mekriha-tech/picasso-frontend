@@ -28,12 +28,9 @@ export default async function LandingPage() {
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader
           guest={
-            <>
-              <Link href="/login">Log in</Link>
-              <Link href="/signup" className={btn}>
-                Sign up
-              </Link>
-            </>
+            <Link href="/login" className={btn}>
+              Log in
+            </Link>
           }
         />
         {/* Kept short so the gallery banner below shows without scrolling. */}
