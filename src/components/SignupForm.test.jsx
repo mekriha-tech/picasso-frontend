@@ -49,3 +49,10 @@ describe("signup password rule", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Password must not be empty");
   });
 });
+
+describe("back to logging in", () => {
+  it("goes to the login page, not the landing page", () => {
+    render(<SignupForm />);
+    expect(screen.getByRole("link", { name: "Log in." })).toHaveAttribute("href", "/login");
+  });
+});

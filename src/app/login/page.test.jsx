@@ -76,3 +76,34 @@ describe("sign-in options", () => {
     expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
   });
 });
+
+describe("signing up from the login page", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const signup = () => screen.getByRole("link", { name: "Sign up with email" });
+
+  it("offers one secondary sign-up line, under a Log in heading", () => {
+    render(<LoginPage />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Log in");
+    expect(signup()).toHaveAttribute("href", "/signup");
+    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+  });
+
+  it("keeps the return address and the typed email", async () => {
+    window.history.replaceState({}, "", "/login?next=%2Fartworks%2Fblue");
+    const user = userEvent.setup();
+    render(<LoginPage />);
+    expect(signup()).toHaveAttribute("href", "/signup?next=%2Fartworks%2Fblue");
+    await user.type(screen.getByLabelText("Email"), "new@example.com");
+    expect(signup()).toHaveAttribute("href", "/signup?email=new%40example.com&next=%2Fartworks%2Fblue");
+  });
+
+  it("says Google works for a first visit, only when Google is configured", () => {
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "");
+    const first = render(<LoginPage />);
+    expect(screen.queryByText(/Google works too/)).not.toBeInTheDocument();
+    first.unmount();
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "client-id");
+    render(<LoginPage />);
+    expect(screen.getByText("First time here? Google works too: it creates your account.")).toBeInTheDocument();
+  });
+});

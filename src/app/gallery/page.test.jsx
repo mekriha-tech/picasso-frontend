@@ -29,7 +29,8 @@ describe("VR gallery with no published galleries", () => {
     await show();
     expect(screen.getByTitle("Canvico VR Gallery")).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Log in to discover more" })).toHaveAttribute("href", "/login?next=%2Fgallery");
-    expect(screen.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/signup?next=%2Fgallery");
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login?next=%2Fgallery");
+    expect(screen.queryByRole("link", { name: /sign up/i })).not.toBeInTheDocument();
     expect(nav.router.replace).not.toHaveBeenCalled();
     expect(api.calls("POST /api/v1/auth/refresh")).toHaveLength(0);
   });

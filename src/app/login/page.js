@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import glassImage from "@/assets/auth-glass.jpg";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import ConsentNote from "@/components/legal/ConsentNote";
@@ -11,6 +11,8 @@ import { forwardNextParam } from "@/lib/redirect";
 import Image from "next/image";
 import Link from "next/link";
 import Logo from "@/components/Logo";
+
+const subscribeNever = () => () => {};
 
 function EyeIcon() {
   return (
@@ -59,6 +61,10 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  // "&next=..." of this page, read after hydration so the server and browser render the same link.
+  const nextParam = useSyncExternalStore(subscribeNever, forwardNextParam, () => "");
+  const signupQuery = [email.trim() && `email=${encodeURIComponent(email.trim())}`, nextParam.slice(1)].filter(Boolean).join("&");
+  const signupHref = signupQuery ? `/signup?${signupQuery}` : "/signup";
 
   const onEmailSubmit = async (event) => {
     event.preventDefault();
@@ -115,7 +121,7 @@ export default function LoginPage() {
           {step === "email" ? (
             <div>
               <h1 className="text-[2rem] font-medium leading-tight tracking-tight text-foreground">
-                Sign up or log in
+                Log in
               </h1>
 
               <form onSubmit={(e) => onEmailSubmit(e)} className="mt-8">
@@ -156,8 +162,18 @@ export default function LoginPage() {
                 <>
                   <p className="mt-6 text-center text-sm text-muted-foreground">Or continue with</p>
                   <GoogleSignInButton className="mt-4" />
+                  <p className="mt-2 text-center text-xs text-muted-foreground">
+                    First time here? Google works too: it creates your account.
+                  </p>
                 </>
               )}
+
+              <p className="mt-6 text-center text-sm text-muted-foreground">
+                New here?{" "}
+                <Link href={signupHref} className="font-medium text-foreground underline underline-offset-2">
+                  Sign up with email
+                </Link>
+              </p>
 
               <ConsentNote className="mt-6" />
             </div>
@@ -220,11 +236,7 @@ export default function LoginPage() {
 
               <p className="mt-6 text-center text-sm text-muted-foreground">
                 Don&apos;t have an account?{" "}
-                <Link
-                  href={`/signup?email=${encodeURIComponent(email.trim())}${forwardNextParam()}`}
-                  search={{ email: email.trim() }}
-                  className="font-medium text-foreground underline underline-offset-2"
-                >
+                <Link href={signupHref} className="font-medium text-foreground underline underline-offset-2">
                   Sign up.
                 </Link>
               </p>
